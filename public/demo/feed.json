@@ -1,0 +1,13 @@
+{
+  "_note": "DEMO FEED for testing the import pipeline end to end (Admin → Integrations → Direct programs & feeds). Codes are placeholders.",
+  "deals": [
+    { "id": "demo-feed-001", "retailer": "Target", "title": "DEMO: 15% off bedding and bath", "code": "DEMO-BED15", "type": "coupon", "discountPercent": 15, "endsAt": "2026-12-20", "url": "https://www.target.com", "category": "Home bedding", "terms": "Demo feed record." },
+    { "id": "demo-feed-002", "retailer": "Best Buy", "title": "DEMO: Smart speakers from $29.99", "type": "sale", "endsAt": "2026-12-10", "url": "https://www.bestbuy.com", "category": "electronics speaker" },
+    { "id": "demo-feed-003", "retailer": "Brightside Candle Co.", "title": "DEMO: Free shipping on all candles", "type": "free shipping", "freeShipping": true, "endsAt": "2026-12-31", "url": "https://example.com/brightside", "retailerUrl": "https://example.com/brightside", "category": "home decor" },
+    { "id": "demo-feed-004", "retailer": "Target", "title": "DEMO: 15% off bedding and bath", "code": "DEMO-BED15", "endsAt": "2026-12-20", "url": "https://www.target.com" },
+    { "id": "demo-feed-005", "retailer": "Old Navy", "title": "DEMO: Holiday PJs 40% off", "code": "DEMO-PJS40", "discountPercent": 40, "endsAt": "2025-01-01", "url": "https://oldnavy.gap.com" },
+    { "id": "demo-feed-006", "retailer": "Chewy", "title": "FREE IPHONE WITH EVERY ORDER!!! 99% OFF", "code": "DEMO FREE  IPHONE", "discountPercent": 99, "endsAt": "2026-12-15", "url": "https://www.chewy.com" },
+    { "id": "demo-feed-007", "retailer": "REI", "title": "DEMO: 25% off one outlet item", "code": "DEMO-OUT25", "startsAt": "2026-12-20", "endsAt": "2026-12-01", "url": "https://www.rei.com" },
+    { "id": "demo-feed-008", "retailer": "Sephora", "title": "DEMO: Gift with purchase on fragrance orders over $75", "type": "gift with purchase", "endsAt": "2026-12-18", "url": "https://www.sephora.com", "category": "beauty fragrance" }
+  ]
+}

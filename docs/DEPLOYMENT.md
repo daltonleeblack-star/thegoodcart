@@ -1,0 +1,40 @@
+# Deployment
+
+## 1. Database: switch to Postgres
+In `prisma/schema.prisma` set `provider = "postgresql"`, then set `DATABASE_URL` to your Postgres URL (Neon, Supabase, RDS, Railway…). Run:
+
+```bash
+npx prisma db push      # or prisma migrate deploy once you adopt migrations
+npm run db:seed         # reference data (+ demo data, removable from the admin)
+```
+
+Search uses `contains`, which is case-sensitive on Postgres; for production add `mode: "insensitive"` in `src/lib/search.ts` or move to Postgres full-text search (planned in phase 6).
+
+## 2. Environment
+| Variable | Required | Notes |
+|---|---|---|
+| `DATABASE_URL` | yes | |
+| `SITE_URL` | yes | Public origin, e.g. `https://thegoodcart.com`. Used for canonicals, sitemap, OAuth redirect, email links. |
+| `AUTH_SECRET` | yes | 32+ random bytes. Signs staff and shopper sessions. |
+| `APP_ENCRYPTION_KEY` | yes | 32 random bytes (base64). Encrypts integration credentials. Never rotate without re-entering credentials. |
+| `CRON_SECRET` | yes | Bearer token for `/api/cron`. |
+| `DEMO_MODE` | no | `true` shows the demo banner. Set `false` at launch. |
+| `CONSTANT_CONTACT_CLIENT_ID` / `_SECRET` | for email | See INTEGRATIONS.md. |
+| `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | optional | AI drafts. |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | seed only | First owner account. |
+
+## 3. Hosting
+Any Node 20+ host works: `npm ci && npm run build && npm start`.
+
+- **Vercel / serverless:** schedule a cron (every 5–15 minutes) calling `GET /api/cron` with `Authorization: Bearer $CRON_SECRET`. Retailer logo uploads write to `public/uploads`, which is not persistent on serverless; use logo URLs there, or swap `saveLogo` in `src/app/admin/(panel)/retailers/actions.ts` for object storage (S3, R2, Vercel Blob).
+- **VM / container (Render, Fly, Railway):** run `npm start` and `npm run worker` as two processes. The worker runs due jobs every minute.
+
+Job locks live in the database, so running both cron and a worker is safe.
+
+## 4. After deploy
+- Visit `/api/health`.
+- Sign in at `/admin` and change the owner password (Settings).
+- Work through [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md).
+
+## Backups
+Enable automated daily backups on your Postgres provider. The activity log keeps before-states of deletions, but it isn't a substitute for backups.

@@ -1,0 +1,548 @@
+// The Good Cart — core data model.
+// Dev uses SQLite. For production switch provider to "postgresql" and set DATABASE_URL.
+// Enum-like fields are strings validated in src/lib/constants.ts so the schema stays portable.
+// JSON payloads (raw network data, configs, stats) are stored as serialized strings for the same reason.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Auth & users ──────────────────────────────────────────────────────────
+
+model User {
+  id           String      @id @default(cuid())
+  email        String      @unique
+  name         String?
+  passwordHash String
+  role         String      @default("SHOPPER") // OWNER | ADMIN | EDITOR | ANALYST | SHOPPER
+  isActive     Boolean     @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  savedItems   SavedItem[]
+  activity     ActivityLog[]
+}
+
+model SavedItem {
+  id        String   @id @default(cuid())
+  userId    String
+  kind      String // DEAL | RETAILER
+  refId     String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, kind, refId])
+}
+
+// ─── Catalog ───────────────────────────────────────────────────────────────
+
+model Category {
+  id             String     @id @default(cuid())
+  slug           String     @unique
+  name           String
+  shortName      String?
+  intro          String? // editorial introduction (markdown-lite)
+  description    String?
+  color          String? // accent used for visual distinction only
+  icon           String? // key into the icon set
+  keywords       String? // comma-separated terms used by auto-categorization
+  interestTag    String? // maps to newsletter interest (e.g. "Fashion")
+  parentId       String?
+  parent         Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children       Category[] @relation("CategoryTree")
+  sortOrder      Int        @default(0)
+  isActive       Boolean    @default(true)
+  isFeatured     Boolean    @default(false)
+  seoTitle       String?
+  seoDescription String?
+  seasonalNote   String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  deals          Deal[]
+  retailers      RetailerCategory[]
+  articles       Article[]
+}
+
+model Retailer {
+  id             String             @id @default(cuid())
+  slug           String             @unique
+  name           String
+  logoUrl        String?
+  brandColor     String?
+  description    String?
+  websiteUrl     String?
+  termsSummary   String? // general store policies (returns, shipping)
+  isFeatured     Boolean            @default(false)
+  isActive       Boolean            @default(true)
+  isSponsored    Boolean            @default(false)
+  popularity     Int                @default(0) // recomputed from engagement
+  seoTitle       String?
+  seoDescription String?
+  isDemo         Boolean            @default(false)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  categories     RetailerCategory[]
+  programs       AffiliateProgram[]
+  deals          Deal[]
+  clicks         Click[]
+  commissions    CommissionRecord[]
+  articles       ArticleRetailer[]
+}
+
+model RetailerCategory {
+  retailerId String
+  categoryId String
+  isPrimary  Boolean  @default(false)
+  retailer   Retailer @relation(fields: [retailerId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([retailerId, categoryId])
+}
+
+// ─── Integrations (affiliate networks + Constant Contact) ─────────────────
+
+model Integration {
+  id                   String             @id @default(cuid())
+  key                  String             @unique // impact | cj | awin | rakuten | shareasale | amazon | direct | constant_contact
+  kind                 String // AFFILIATE | EMAIL
+  name                 String
+  status               String             @default("NOT_CONFIGURED") // NOT_CONFIGURED | CONFIGURED | CONNECTED | ERROR | DISABLED
+  isEnabled            Boolean            @default(false)
+  encryptedCredentials String? // AES-256-GCM; never sent to the browser
+  credentialHint       String? // masked preview, e.g. "SID •••• 4F2A"
+  settings             String             @default("{}") // non-secret config (JSON)
+  publishMode          String             @default("MANUAL_REVIEW") // MANUAL_REVIEW | AUTO_PUBLISH
+  isTrusted            Boolean            @default(false)
+  autoUpdateApproved   Boolean            @default(false)
+  lastTestedAt         DateTime?
+  lastTestOk           Boolean?
+  lastError            String?
+  lastImportAt         DateTime?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  programs             AffiliateProgram[]
+  deals                Deal[]
+  commissions          CommissionRecord[]
+  clicks               Click[]
+}
+
+// One retailer may have several programs (e.g. Impact + direct) where terms allow.
+model AffiliateProgram {
+  id                  String      @id @default(cuid())
+  retailerId          String
+  integrationId       String
+  networkAccountId    String?
+  advertiserId        String? // network's advertiser / merchant / campaign id
+  programStatus       String      @default("PENDING") // PENDING | ACTIVE | PAUSED | DECLINED | ENDED
+  commissionStructure String? // human readable, e.g. "4% sales, 30-day cookie"
+  commissionRateBps   Int? // basis points, informational only — never used for ranking
+  trackingUrlTemplate String? // e.g. https://goto.target.com/c/123/456/789?u={url}
+  deepLinkEnabled     Boolean     @default(false)
+  currency            String      @default("USD")
+  isPrimary           Boolean     @default(false)
+  networkParams       String      @default("{}") // network-specific params (JSON)
+  rawData             String? // original network payload for troubleshooting
+  source              String      @default("MANUAL") // MANUAL | IMPORT
+  importedAt          DateTime?
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+  retailer            Retailer    @relation(fields: [retailerId], references: [id], onDelete: Cascade)
+  integration         Integration @relation(fields: [integrationId], references: [id])
+  deals               Deal[]
+
+  @@unique([integrationId, advertiserId])
+}
+
+// ─── Deals ─────────────────────────────────────────────────────────────────
+
+model Deal {
+  id                 String            @id @default(cuid())
+  slug               String            @unique
+  retailerId         String
+  categoryId         String?
+  categoryLocked     Boolean           @default(false) // manual override wins over auto-categorization
+  title              String
+  description        String?
+  offerType          String            @default("SALE") // CODE | SALE | FREE_SHIPPING | AUTOMATIC | CLEARANCE | BOGO | PRODUCT | GIFT
+  code               String?
+  isAutomatic        Boolean           @default(false)
+  freeShipping       Boolean           @default(false)
+  discountPercent    Float?
+  discountAmount     Float? // dollars
+  discountText       String? // display override, e.g. "Up to 40% off"
+  minimumPurchase    Float?
+  terms              String?
+  startsAt           DateTime?
+  endsAt             DateTime?
+  publishAt          DateTime? // scheduled publishing
+  status             String            @default("DRAFT") // DRAFT | PENDING_REVIEW | SCHEDULED | PUBLISHED | REJECTED | EXPIRED | ARCHIVED
+  verificationStatus String            @default("UNVERIFIED") // UNVERIFIED | VERIFIED | FAILED
+  verifiedAt         DateTime?
+  verifiedBy         String?
+  verificationNote   String?
+  trackingUrl        String? // affiliate URL; tracking params are preserved verbatim
+  originalUrl        String? // retailer landing page
+  affiliateProgramId String?
+  integrationId      String? // source network
+  externalId         String? // id at the source network
+  source             String            @default("MANUAL") // MANUAL | IMPORT | SUBMISSION | DEMO
+  sourceDetail       String?
+  fingerprint        String            @unique // dedupe key
+  rawData            String? // original payload
+  pendingUpdate      String? // proposed changes from an import awaiting review (JSON)
+  flags              String            @default("[]") // data-quality flags (JSON string[])
+  isFeatured         Boolean           @default(false)
+  isExclusive        Boolean           @default(false)
+  isEditorsPick      Boolean           @default(false)
+  isSponsored        Boolean           @default(false)
+  sponsorLabel       String?
+  isClearance        Boolean           @default(false)
+  seasonalTag        String? // slug of a SeasonalEvent
+  productName        String?
+  productPrice       Float?
+  productSalePrice   Float?
+  productImageUrl    String?
+  imageUrl           String?
+  isDemo             Boolean           @default(false)
+  clickCount         Int               @default(0)
+  copyCount          Int               @default(0)
+  viewCount          Int               @default(0)
+  workedYes          Int               @default(0)
+  workedNo           Int               @default(0)
+  expiredReports     Int               @default(0)
+  score              Float             @default(0) // relevance score (savings, engagement, freshness — never commission)
+  createdById        String?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  retailer           Retailer          @relation(fields: [retailerId], references: [id], onDelete: Cascade)
+  category           Category?         @relation(fields: [categoryId], references: [id])
+  program            AffiliateProgram? @relation(fields: [affiliateProgramId], references: [id])
+  integration        Integration?      @relation(fields: [integrationId], references: [id])
+  clicks             Click[]
+  feedback           DealFeedback[]
+  linkChecks         LinkCheck[]
+
+  @@unique([integrationId, externalId])
+  @@index([status, endsAt])
+  @@index([retailerId, status])
+  @@index([categoryId, status])
+}
+
+model SeasonalEvent {
+  id             String    @id @default(cuid())
+  slug           String    @unique
+  name           String
+  intro          String?
+  startsAt       DateTime?
+  endsAt         DateTime?
+  isActive       Boolean   @default(true)
+  seoTitle       String?
+  seoDescription String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+// ─── Shopper engagement ───────────────────────────────────────────────────
+
+model Click {
+  id              String       @id @default(cuid())
+  dealId          String?
+  retailerId      String
+  integrationId   String?
+  programId       String?
+  visitorId       String? // anonymous first-party id (only with analytics consent)
+  page            String?
+  referrerHost    String?
+  destinationHost String?
+  userAgentHash   String?
+  isBot           Boolean      @default(false)
+  createdAt       DateTime     @default(now())
+  deal            Deal?        @relation(fields: [dealId], references: [id], onDelete: SetNull)
+  retailer        Retailer     @relation(fields: [retailerId], references: [id], onDelete: Cascade)
+  integration     Integration? @relation(fields: [integrationId], references: [id])
+
+  @@index([createdAt])
+}
+
+model DealFeedback {
+  id        String   @id @default(cuid())
+  dealId    String
+  kind      String // WORKED | DID_NOT_WORK | EXPIRED | OTHER
+  comment   String?
+  visitorId String?
+  ipHash    String?
+  status    String   @default("NEW") // NEW | REVIEWED | DISMISSED
+  createdAt DateTime @default(now())
+  deal      Deal     @relation(fields: [dealId], references: [id], onDelete: Cascade)
+}
+
+model DealSubmission {
+  id           String   @id @default(cuid())
+  retailerName String
+  url          String?
+  code         String?
+  description  String
+  expiresOn    String?
+  email        String?
+  status       String   @default("NEW") // NEW | ACCEPTED | REJECTED
+  reviewNote   String?
+  ipHash       String?
+  createdAt    DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  topic     String?
+  message   String
+  status    String   @default("NEW")
+  createdAt DateTime @default(now())
+}
+
+// ─── Email (Constant Contact is the system of record) ─────────────────────
+
+model Subscriber {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  firstName     String?
+  source        String // homepage | footer | retailer:<slug> | deal:<slug> | category:<slug> | guide:<slug> | newsletter-page
+  consent       Boolean   @default(false)
+  consentText   String?
+  consentAt     DateTime?
+  interests     String    @default("[]") // JSON string[]
+  tags          String    @default("[]") // JSON string[]
+  status        String    @default("ACTIVE") // ACTIVE | UNSUBSCRIBED | SUPPRESSED
+  syncStatus    String    @default("PENDING") // PENDING | SYNCED | ERROR | SKIPPED
+  ccContactId   String?
+  lastSyncedAt  DateTime?
+  syncError     String?
+  unsubscribedAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model NewsletterCampaign {
+  id            String    @id @default(cuid())
+  type          String // WEEKLY_CART | FRESH_FINDS | SEASONAL_SAVINGS | CATEGORY_PICKS
+  name          String
+  subject       String
+  preheader     String?
+  intro         String?
+  dealIds       String    @default("[]") // JSON string[] in display order
+  segment       String? // interest for Category Picks
+  html          String?
+  status        String    @default("DRAFT") // DRAFT | PENDING_APPROVAL | APPROVED | SCHEDULED | SENT | REJECTED
+  preparedBy    String    @default("SYSTEM")
+  approvedById  String?
+  approvedAt    DateTime?
+  rejectedReason String?
+  scheduledFor  DateTime?
+  ccCampaignId  String?
+  ccActivityId  String?
+  sentAt        DateTime?
+  // metrics as reported by Constant Contact (null = not reported yet)
+  sends         Int?
+  opens         Int?
+  clicks        Int?
+  unsubscribes  Int?
+  metricsAt     DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+// ─── Content ───────────────────────────────────────────────────────────────
+
+model Article {
+  id             String            @id @default(cuid())
+  slug           String            @unique
+  title          String
+  excerpt        String?
+  body           String // markdown-lite
+  type           String            @default("GUIDE") // GUIDE | BEST_OF | GIFT_GUIDE | TIPS | FEATURE | SEASONAL | REVIEW
+  status         String            @default("DRAFT") // DRAFT | IN_REVIEW | PUBLISHED | ARCHIVED
+  aiGenerated    Boolean           @default(false)
+  reviewedById   String?
+  reviewedAt     DateTime?
+  publishedAt    DateTime?
+  heroImageUrl   String?
+  heroImageAlt   String?
+  author         String?           @default("The Good Cart Editors")
+  categoryId     String?
+  seasonalTag    String?
+  seoTitle       String?
+  seoDescription String?
+  noindex        Boolean           @default(false)
+  isDemo         Boolean           @default(false)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  category       Category?         @relation(fields: [categoryId], references: [id])
+  retailers      ArticleRetailer[]
+}
+
+model ArticleRetailer {
+  articleId  String
+  retailerId String
+  article    Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  retailer   Retailer @relation(fields: [retailerId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, retailerId])
+}
+
+model HomepageSection {
+  id        String   @id @default(cuid())
+  key       String   @unique // DEAL_OF_THE_DAY | BEST_DEALS | TRENDING_CODES | ...
+  title     String
+  subtitle  String?
+  isEnabled Boolean  @default(true)
+  sortOrder Int      @default(0)
+  limit     Int      @default(8)
+  pinnedIds String   @default("[]") // deal / retailer / article ids pinned by editors
+  config    String   @default("{}")
+  updatedAt DateTime @updatedAt
+}
+
+model SeoOverride {
+  id          String   @id @default(cuid())
+  path        String   @unique
+  title       String?
+  description String?
+  noindex     Boolean  @default(false)
+  canonical   String?
+  updatedAt   DateTime @updatedAt
+}
+
+// ─── Automation, monitoring, logs ─────────────────────────────────────────
+
+model AutomationJob {
+  id                  String    @id @default(cuid())
+  key                 String    @unique
+  name                String
+  description         String?
+  intervalMinutes     Int
+  isPaused            Boolean   @default(false)
+  config              String    @default("{}")
+  lastRunAt           DateTime?
+  nextRunAt           DateTime?
+  lastStatus          String? // SUCCESS | PARTIAL | FAILED | SKIPPED
+  lastDurationMs      Int?
+  consecutiveFailures Int       @default(0)
+  lockedUntil         DateTime? // prevents overlapping runs
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  runs                JobRun[]
+}
+
+model JobRun {
+  id          String        @id @default(cuid())
+  jobId       String
+  status      String // RUNNING | SUCCESS | PARTIAL | FAILED | SKIPPED
+  triggeredBy String        @default("SCHEDULER") // SCHEDULER | MANUAL:<userId> | CRON
+  startedAt   DateTime      @default(now())
+  finishedAt  DateTime?
+  stats       String        @default("{}")
+  log         String        @default("[]") // JSON string[] of log lines
+  error       String?
+  job         AutomationJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId, startedAt])
+}
+
+model ActivityLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actorType  String   @default("USER") // USER | SYSTEM | SHOPPER
+  action     String
+  entityType String?
+  entityId   String?
+  summary    String
+  details    String? // JSON (before/after for destructive edits)
+  createdAt  DateTime @default(now())
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+}
+
+model Alert {
+  id         String    @id @default(cuid())
+  severity   String // INFO | WARNING | CRITICAL
+  type       String // LINK_BROKEN | IMPORT_FAILED | JOB_FAILED | DATA_QUALITY | NEWSLETTER_READY | FEEDBACK | SYNC_FAILED
+  message    String
+  entityType String?
+  entityId   String?
+  dedupeKey  String?   @unique
+  resolvedAt DateTime?
+  resolvedBy String?
+  createdAt  DateTime  @default(now())
+}
+
+model LinkCheck {
+  id          String   @id @default(cuid())
+  dealId      String?
+  url         String
+  ok          Boolean
+  statusCode  Int?
+  finalHost   String?
+  error       String?
+  durationMs  Int?
+  checkedAt   DateTime @default(now())
+  deal        Deal?    @relation(fields: [dealId], references: [id], onDelete: Cascade)
+}
+
+// ─── Revenue & analytics (reported data only — nothing is estimated silently) ─
+
+model CommissionRecord {
+  id               String       @id @default(cuid())
+  integrationId    String?
+  externalId       String
+  retailerId       String?
+  dealId           String?
+  clickId          String?
+  orderDate        DateTime
+  saleAmountCents  Int?
+  commissionCents  Int
+  currency         String       @default("USD")
+  status           String // ESTIMATED | PENDING | APPROVED | PAID | REVERSED
+  importBatch      String?
+  rawData          String?
+  importedAt       DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  integration      Integration? @relation(fields: [integrationId], references: [id])
+  retailer         Retailer?    @relation(fields: [retailerId], references: [id])
+
+  @@unique([integrationId, externalId])
+}
+
+model PageView {
+  id        String   @id @default(cuid())
+  path      String
+  pageType  String? // home | deal | retailer | category | guide | search | other
+  entityId  String?
+  source    String? // organic | direct | referral | social | email | paid
+  referrerHost String?
+  visitorId String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([pageType, entityId])
+}
+
+model SearchQuery {
+  id           String   @id @default(cuid())
+  query        String
+  resultsCount Int
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
