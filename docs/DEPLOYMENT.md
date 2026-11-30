@@ -1,14 +1,14 @@
 # Deployment
 
-## 1. Database: switch to Postgres
-In `prisma/schema.prisma` set `provider = "postgresql"`, then set `DATABASE_URL` to your Postgres URL (Neon, Supabase, RDS, Railway…). Run:
+## 1. Database: Postgres
+The schema targets Postgres. Set `DATABASE_URL` to your database (Neon's pooled URL on Vercel; Supabase, RDS or Railway also work). Then run:
 
 ```bash
 npx prisma db push      # or prisma migrate deploy once you adopt migrations
 npm run db:seed         # reference data (+ demo data, removable from the admin)
 ```
 
-Search uses `contains`, which is case-sensitive on Postgres; for production add `mode: "insensitive"` in `src/lib/search.ts` or move to Postgres full-text search (planned in phase 6).
+Search uses case-insensitive `contains`. Postgres full-text search is planned for phase 6.
 
 ## 2. Environment
 | Variable | Required | Notes |

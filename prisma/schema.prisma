@@ -1,5 +1,5 @@
 // The Good Cart — core data model.
-// Dev uses SQLite. For production switch provider to "postgresql" and set DATABASE_URL.
+// Postgres everywhere (local dev, preview and production). See docs/DEPLOYMENT.md.
 // Enum-like fields are strings validated in src/lib/constants.ts so the schema stays portable.
 // JSON payloads (raw network data, configs, stats) are stored as serialized strings for the same reason.
 
@@ -8,7 +8,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 

@@ -21,7 +21,7 @@ export default async function RetailersPage({ searchParams }: { searchParams: Pr
   if (sp.category) where.categories = { some: { category: { slug: sp.category } } };
   if (view === "featured") where.isFeatured = true;
   if (view === "active") where.deals = { some: activeDealWhere() };
-  if (sp.q) where.name = { contains: sp.q };
+  if (sp.q) where.name = { contains: sp.q, mode: "insensitive" };
   const orderBy: Prisma.RetailerOrderByWithRelationInput[] = view === "popular" ? [{ popularity: "desc" }, { name: "asc" }] : [{ name: "asc" }];
 
   const [retailers, cats] = await Promise.all([

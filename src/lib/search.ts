@@ -14,12 +14,12 @@ export async function search(q: string) {
   const raw = q.trim();
   if (!raw) return { retailers: [], categories: [], deals: [], articles: [], terms };
   const any = terms.length ? terms : [raw.toLowerCase()];
-  const dealOr: Prisma.DealWhereInput[] = any.flatMap((t) => [{ title: { contains: t } }, { description: { contains: t } }, { code: { contains: t } }, { retailer: { name: { contains: t } } }, { category: { name: { contains: t } } }, { productName: { contains: t } }]);
+  const dealOr: Prisma.DealWhereInput[] = any.flatMap((t) => [{ title: { contains: t, mode: "insensitive" } }, { description: { contains: t, mode: "insensitive" } }, { code: { contains: t, mode: "insensitive" } }, { retailer: { name: { contains: t, mode: "insensitive" } } }, { category: { name: { contains: t, mode: "insensitive" } } }, { productName: { contains: t, mode: "insensitive" } }]);
   const [retailers, categories, dealsRaw, articles] = await Promise.all([
-    db.retailer.findMany({ where: { isActive: true, OR: any.map((t) => ({ name: { contains: t } })) }, take: 8, include: { _count: { select: { deals: { where: activeDealWhere() } } } } }),
-    db.category.findMany({ where: { isActive: true, OR: any.flatMap((t) => [{ name: { contains: t } }, { keywords: { contains: t } }]) }, take: 6, include: { _count: { select: { deals: { where: activeDealWhere() } } } } }),
+    db.retailer.findMany({ where: { isActive: true, OR: any.map((t) => ({ name: { contains: t, mode: "insensitive" } })) }, take: 8, include: { _count: { select: { deals: { where: activeDealWhere() } } } } }),
+    db.category.findMany({ where: { isActive: true, OR: any.flatMap((t) => [{ name: { contains: t, mode: "insensitive" } }, { keywords: { contains: t, mode: "insensitive" } }]) }, take: 6, include: { _count: { select: { deals: { where: activeDealWhere() } } } } }),
     db.deal.findMany({ where: { AND: [activeDealWhere(), { OR: dealOr }] }, include: dealCardInclude, take: 120 }),
-    db.article.findMany({ where: { status: "PUBLISHED", OR: any.flatMap((t) => [{ title: { contains: t } }, { excerpt: { contains: t } }]) }, take: 3 }),
+    db.article.findMany({ where: { status: "PUBLISHED", OR: any.flatMap((t) => [{ title: { contains: t, mode: "insensitive" } }, { excerpt: { contains: t, mode: "insensitive" } }]) }, take: 3 }),
   ]);
   const scored = dealsRaw.map((d) => {
     const hay = `${d.title} ${d.description ?? ""} ${d.retailer.name} ${d.category?.name ?? ""} ${d.productName ?? ""}`.toLowerCase();

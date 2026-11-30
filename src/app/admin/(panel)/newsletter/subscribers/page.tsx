@@ -11,7 +11,7 @@ export default async function Subscribers({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   const where: Prisma.SubscriberWhereInput = {};
   if (sp.status) where.status = sp.status;
-  if (sp.q) where.email = { contains: sp.q.toLowerCase() };
+  if (sp.q) where.email = { contains: sp.q.toLowerCase(), mode: "insensitive" };
   const [rows, total, bySource] = await Promise.all([
     db.subscriber.findMany({ where, orderBy: { createdAt: "desc" }, take: 200 }),
     db.subscriber.count({ where }),

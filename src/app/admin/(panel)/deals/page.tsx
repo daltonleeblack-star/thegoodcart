@@ -21,7 +21,7 @@ export default async function AdminDeals({ searchParams }: { searchParams: Promi
   if (sp.flagged) where.NOT = { flags: "[]" };
   if (sp.verification) where.verificationStatus = sp.verification;
   if (sp.pending) where.pendingUpdate = { not: null };
-  if (sp.q) where.OR = [{ title: { contains: sp.q } }, { code: { contains: sp.q } }, { retailer: { name: { contains: sp.q } } }];
+  if (sp.q) where.OR = [{ title: { contains: sp.q, mode: "insensitive" } }, { code: { contains: sp.q, mode: "insensitive" } }, { retailer: { name: { contains: sp.q, mode: "insensitive" } } }];
   const [deals, total, counts] = await Promise.all([
     db.deal.findMany({ where, include: { retailer: { select: { name: true } }, category: { select: { name: true } }, integration: { select: { name: true } } }, orderBy: [{ updatedAt: "desc" }], take: 50, skip: (page - 1) * 50 }),
     db.deal.count({ where }),
