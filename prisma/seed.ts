@@ -56,8 +56,9 @@ async function main() {
 
   await syncJobRegistry();
 
-  // Demo retailers
-  for (const [name, slug, primary, others, url, description, featured] of RETAILERS) {
+  // Demo retailers and deals. Set SEED_DEMO="false" (production) to skip them entirely.
+  const seedDemo = process.env.SEED_DEMO !== "false";
+  for (const [name, slug, primary, others, url, description, featured] of seedDemo ? RETAILERS : []) {
     const r = await db.retailer.upsert({ where: { slug }, update: {}, create: { name, slug, websiteUrl: url, description, isFeatured: featured, isDemo: true, termsSummary: "Store policies vary. Check the retailer's site for current shipping and return terms." } });
     for (const [k, cs] of [primary, ...others].entries()) {
       if (cats[cs]) await db.retailerCategory.upsert({ where: { retailerId_categoryId: { retailerId: r.id, categoryId: cats[cs].id } }, update: {}, create: { retailerId: r.id, categoryId: cats[cs].id, isPrimary: k === 0 } });
@@ -67,7 +68,7 @@ async function main() {
 
   // Demo deals
   let created = 0;
-  for (const [i, [rs, title, type, pct, amt, code, ends, f]] of DEMO_DEALS.entries()) {
+  for (const [i, [rs, title, type, pct, amt, code, ends, f]] of (seedDemo ? DEMO_DEALS : []).entries()) {
     const r = retailers[rs];
     if (!r) continue;
     const endsAt = ends === null ? null : new Date(now.getTime() + ends * day - (i % 5) * 3_600_000);
@@ -101,9 +102,9 @@ async function main() {
       create: { slug: a.slug, title: a.title, excerpt: a.excerpt, body: a.body, type: a.type, status: "PUBLISHED", categoryId: a.category ? cats[a.category]?.id : null, seasonalTag: "seasonal" in a ? (a.seasonal as string) : null, publishedAt: new Date(now.getTime() - (i + 1) * 3 * day), reviewedAt: now, seoDescription: a.excerpt },
     });
   }
-  await db.article.upsert({ where: { slug: AI_DRAFT.slug }, update: {}, create: { ...AI_DRAFT, category: undefined, categoryId: cats[AI_DRAFT.category]?.id, status: "IN_REVIEW", aiGenerated: true, isDemo: true } });
+  if (seedDemo) await db.article.upsert({ where: { slug: AI_DRAFT.slug }, update: {}, create: { ...AI_DRAFT, category: undefined, categoryId: cats[AI_DRAFT.category]?.id, status: "IN_REVIEW", aiGenerated: true, isDemo: true } });
   const homeGuide = await db.article.findUnique({ where: { slug: "best-home-decor-deals-guide" } });
-  if (homeGuide) for (const s of ["wayfair", "pottery-barn", "crate-and-barrel"]) await db.articleRetailer.upsert({ where: { articleId_retailerId: { articleId: homeGuide.id, retailerId: retailers[s].id } }, update: {}, create: { articleId: homeGuide.id, retailerId: retailers[s].id } });
+  if (homeGuide) for (const s of ["wayfair", "pottery-barn", "crate-and-barrel"]) if (retailers[s]) await db.articleRetailer.upsert({ where: { articleId_retailerId: { articleId: homeGuide.id, retailerId: retailers[s].id } }, update: {}, create: { articleId: homeGuide.id, retailerId: retailers[s].id } });
 
   // Site photography: fill empty image slots only
   for (const [slug, [url, alt]] of Object.entries(VISUALS.categories)) await db.category.updateMany({ where: { slug, bannerUrl: null }, data: { bannerUrl: url, bannerAlt: alt } });
