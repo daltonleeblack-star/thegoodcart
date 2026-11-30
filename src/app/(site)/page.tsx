@@ -20,6 +20,7 @@ import { Icon } from "@/components/Icon";
 import { Picture } from "@/components/Picture";
 import { Tracker } from "@/components/Tracker";
 import { JsonLd } from "@/components/JsonLd";
+import { LEAD_MAGNET, leadMagnetActive } from "@/lib/leadMagnet";
 
 export const dynamic = "force-dynamic";
 
@@ -148,6 +149,13 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {leadMagnetActive() && (
+        <section className="lead-strip"><div className="container lead-strip-row">
+          <div><span className="eyebrow" style={{ color: "var(--brass)" }}>Free gift list</span><p className="mb-0"><strong>{LEAD_MAGNET.title}</strong>: gift deals that can still arrive in time, plus The Weekly Cart every Monday.</p></div>
+          <Link href={LEAD_MAGNET.href} className="btn btn-light btn-sm">Get the free list</Link>
+        </div></section>
+      )}
 
       <section className="section-tight" style={{ borderTop: "1px solid var(--line-soft)", borderBottom: "1px solid var(--line-soft)", background: "var(--paper-25)" }}>
         <div className="container trust-row">

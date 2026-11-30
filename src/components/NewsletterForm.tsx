@@ -1,8 +1,10 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { INTERESTS } from "@/lib/constants";
+import { markSubscribed } from "@/lib/signupPrefs";
 
-export function NewsletterForm({ source, compact, defaultInterests = [], showInterests = true, dark }: { source: string; compact?: boolean; defaultInterests?: string[]; showInterests?: boolean; dark?: boolean }) {
+export function NewsletterForm({ source, compact, defaultInterests = [], showInterests = true, dark, buttonLabel = "Sign me up", success }: { source: string; compact?: boolean; defaultInterests?: string[]; showInterests?: boolean; dark?: boolean; buttonLabel?: string; success?: { href: string; label: string } }) {
   const [state, setState] = useState<"idle" | "sending" | "ok" | "err">("idle");
   const [msg, setMsg] = useState("");
 
@@ -15,11 +17,16 @@ export function NewsletterForm({ source, compact, defaultInterests = [], showInt
       body: JSON.stringify({ email: fd.get("email"), firstName: fd.get("firstName"), consent: fd.get("consent") === "on", interests: fd.getAll("interests"), newsletters: fd.getAll("newsletters"), source, website: fd.get("website") }),
     }).catch(() => null);
     const json = res ? await res.json().catch(() => ({})) : {};
-    if (res?.ok) { setState("ok"); setMsg(json.message || "You're on the list. Watch your inbox for The Weekly Cart."); }
+    if (res?.ok) { markSubscribed(); setState("ok"); setMsg(json.message || "You're on the list. Watch your inbox for The Weekly Cart."); }
     else { setState("err"); setMsg(json.error || "Something went wrong. Please try again."); }
   }
 
-  if (state === "ok") return <p className="form-msg ok" role="status">{msg}</p>;
+  if (state === "ok") return (
+    <div role="status">
+      <p className="form-msg ok">{msg}</p>
+      {success && <Link href={success.href} className={`btn ${dark ? "btn-light" : "btn-primary"} mt-2`}>{success.label}</Link>}
+    </div>
+  );
   const uid = source.replace(/[^a-z0-9]/gi, "");
   return (
     <form onSubmit={onSubmit} noValidate={false}>
@@ -41,7 +48,7 @@ export function NewsletterForm({ source, compact, defaultInterests = [], showInt
         </fieldset>
       )}
       <label className="check mt-2"><input type="checkbox" name="consent" required /> <span>Yes, email me The Weekly Cart and deal alerts from The Good Cart. Unsubscribe anytime. See our <a href="/privacy">Privacy Policy</a>.</span></label>
-      <button className={`btn ${dark ? "btn-light" : "btn-primary"} mt-2`} type="submit" disabled={state === "sending"}>{state === "sending" ? "Signing you up…" : "Sign me up"}</button>
+      <button className={`btn ${dark ? "btn-light" : "btn-primary"} mt-2`} type="submit" disabled={state === "sending"}>{state === "sending" ? "Signing you up…" : buttonLabel}</button>
       {state === "err" && <p className="form-msg err" role="alert">{msg}</p>}
     </form>
   );
