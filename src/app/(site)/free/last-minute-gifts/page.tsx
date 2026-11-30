@@ -24,7 +24,7 @@ export default function LastMinuteGiftsPage() {
         <Breadcrumbs items={[{ name: "Newsletter", href: "/newsletter" }, { name: LEAD_MAGNET.title, href: LEAD_MAGNET.href }]} />
         <span className="eyebrow">Free gift list</span>
         <h1>{LEAD_MAGNET.title}</h1>
-        <p className="lede mt-2">Running out of time? Get a short list of gift deals under $50 from stores that can still get them there, sorted by who you&apos;re shopping for.</p>
+        <p className="lede mt-2">Running out of time? Get a short list of gift deals under $50, grouped by category, plus a few tips for getting gifts there in time.</p>
         <PageBanner wide src="/images/site/seasonal-holiday.webp" alt="Wrapped holiday gifts on a table" />
       </div></header>
       <section className="section-tight"><div className="container with-aside">
@@ -32,7 +32,7 @@ export default function LastMinuteGiftsPage() {
           <h2 style={{ fontSize: "1.4rem" }}>What you get</h2>
           <ul className="lead-list">
             <li>Gift deals at $50 or less, updated as new ones come in through December 22.</li>
-            <li>A note on each store&apos;s shipping so you know what can still arrive in time.</li>
+            <li>Simple tips for beating shipping cutoffs, like checking each store&apos;s deadline and using in-store pickup.</li>
             <li>The Weekly Cart every Monday: one email with the week&apos;s best deals. Unsubscribe anytime.</li>
           </ul>
           <p className="small muted mt-2">I may earn a commission when you buy through links on the list. It never changes your price. <Link href="/affiliate-disclosure">How this works</Link></p>
