@@ -19,7 +19,7 @@ export default async function Subscribers({ searchParams }: { searchParams: Prom
   ]);
   return (
     <>
-      <div className="admin-top"><div><Link href="/admin/newsletter" className="small">← Newsletter</Link><h1>Subscribers</h1><p className="sub">{total} matching. Unsubscribes in Constant Contact sync back here and are always honored.</p></div>{can(user.role, "newsletter:approve") && <a className="btn btn-outline btn-sm" href="/admin/export/subscribers">Export CSV</a>}</div>
+      <div className="admin-top"><div><Link href="/admin/newsletter" className="small">← Newsletter</Link><h1>Subscribers</h1><p className="sub">{total} matching. Unsubscribes in MailerLite sync back here and are always honored.</p></div>{can(user.role, "newsletter:approve") && <a className="btn btn-outline btn-sm" href="/admin/export/subscribers">Export CSV</a>}</div>
       <p className="small mb-2">Top sources: {bySource.map((s) => `${s.source} (${s._count})`).join(" · ") || "none yet"}</p>
       <form className="row mb-2"><input name="q" className="input" defaultValue={sp.q} placeholder="Search email" style={{ maxWidth: 240 }} /><select name="status" className="select" defaultValue={sp.status ?? ""} style={{ width: "auto" }}><option value="">Any status</option><option>ACTIVE</option><option>UNSUBSCRIBED</option><option>SUPPRESSED</option></select><button className="btn btn-outline btn-sm">Filter</button></form>
       <div className="card tbl-wrap"><table className="tbl"><thead><tr><th>Email</th><th>Name</th><th>Interests</th><th>Source</th><th>Consent</th><th>Status</th><th>Sync</th><th></th></tr></thead>

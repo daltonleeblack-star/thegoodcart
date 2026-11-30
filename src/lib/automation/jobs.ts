@@ -5,7 +5,7 @@ import { parseJson } from "@/lib/json";
 import { resolveDestination } from "@/lib/tracking";
 import { hostOf } from "@/lib/utils";
 import { CONNECTORS, connectorContext } from "@/lib/affiliate/registry";
-import { ccIsConnected, listUnsubscribedSince, upsertContact } from "@/lib/email/constantContact";
+import { isUnsubscribedError, listUnsubscribedSince, mlIsConnected, upsertSubscriber } from "@/lib/email/mailerlite";
 import { prepareCampaign, type NewsletterType } from "@/lib/email/newsletter";
 import { importPromotions } from "./pipeline";
 import { checkQuality } from "./quality";
@@ -155,31 +155,33 @@ export const JOBS: JobDef[] = [
   },
   {
     key: "subscriber-sync",
-    name: "Constant Contact subscriber sync",
-    description: "Sends new consented signups to Constant Contact and pulls unsubscribes back so they're honored here too.",
+    name: "MailerLite subscriber sync",
+    description: "Sends new consented signups to MailerLite and pulls unsubscribes back so they're honored here too.",
     intervalMinutes: 30,
     async run({ log }) {
-      if (!(await ccIsConnected())) { log("Constant Contact isn't connected yet. Signups are stored locally and will sync once it is."); return { status: "SKIPPED" }; }
+      if (!(await mlIsConnected())) { log("MailerLite isn't connected yet. Signups are stored locally and will sync once it is."); return { status: "SKIPPED" }; }
       const pending = await db.subscriber.findMany({ where: { syncStatus: { in: ["PENDING", "ERROR"] }, status: "ACTIVE", consent: true }, take: 200 });
       let synced = 0, failed = 0;
       for (const s of pending) {
         try {
           const tags = parseJson<string[]>(s.tags, []);
           const newsletters = tags.filter((t) => t.startsWith("newsletter:")).map((t) => t.slice(11));
-          const id = await upsertContact({ email: s.email, firstName: s.firstName, interests: parseJson<string[]>(s.interests, []), newsletters: newsletters.length ? newsletters : ["WEEKLY_CART"] });
-          await db.subscriber.update({ where: { id: s.id }, data: { ccContactId: id, syncStatus: "SYNCED", lastSyncedAt: new Date(), syncError: null } });
+          const id = await upsertSubscriber({ email: s.email, firstName: s.firstName, interests: parseJson<string[]>(s.interests, []), newsletters: newsletters.length ? newsletters : ["WEEKLY_CART"], consentAt: s.consentAt });
+          await db.subscriber.update({ where: { id: s.id }, data: { espContactId: id, syncStatus: "SYNCED", lastSyncedAt: new Date(), syncError: null } });
           synced++;
         } catch (e) {
+          // Unsubscribed in MailerLite: honor that here instead of retrying forever.
+          if (isUnsubscribedError(e)) { await db.subscriber.update({ where: { id: s.id }, data: { status: "UNSUBSCRIBED", unsubscribedAt: new Date(), syncStatus: "SKIPPED", syncError: null } }); continue; }
           failed++;
           await db.subscriber.update({ where: { id: s.id }, data: { syncStatus: "ERROR", syncError: e instanceof Error ? e.message.slice(0, 300) : String(e) } });
         }
       }
-      const last = await db.setting.findUnique({ where: { key: "cc.lastUnsubPull" } });
+      const last = await db.setting.findUnique({ where: { key: "ml.lastUnsubPull" } });
       const since = last ? new Date(last.value) : new Date(Date.now() - 30 * 86_400_000);
       const unsubs = await listUnsubscribedSince(since);
       const r = await db.subscriber.updateMany({ where: { email: { in: unsubs }, status: "ACTIVE" }, data: { status: "UNSUBSCRIBED", unsubscribedAt: new Date() } });
-      await db.setting.upsert({ where: { key: "cc.lastUnsubPull" }, update: { value: new Date().toISOString() }, create: { key: "cc.lastUnsubPull", value: new Date().toISOString() } });
-      if (failed) await raiseAlert({ severity: "WARNING", type: "SYNC_FAILED", message: `${failed} subscriber(s) failed to sync to Constant Contact.`, dedupeKey: "cc-sync-failed" });
+      await db.setting.upsert({ where: { key: "ml.lastUnsubPull" }, update: { value: new Date().toISOString() }, create: { key: "ml.lastUnsubPull", value: new Date().toISOString() } });
+      if (failed) await raiseAlert({ severity: "WARNING", type: "SYNC_FAILED", message: `${failed} subscriber(s) failed to sync to MailerLite.`, dedupeKey: "ml-sync-failed" });
       log(`Synced ${synced}, failed ${failed}, honored ${r.count} unsubscribe(s).`);
       return { status: failed ? "PARTIAL" : "SUCCESS", stats: { synced, failed, unsubscribed: r.count } };
     },

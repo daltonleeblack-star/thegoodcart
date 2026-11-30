@@ -19,7 +19,8 @@ Search uses case-insensitive `contains`. Postgres full-text search is planned fo
 | `APP_ENCRYPTION_KEY` | yes | 32 random bytes (base64). Encrypts integration credentials. Never rotate without re-entering credentials. |
 | `CRON_SECRET` | yes | Bearer token for `/api/cron`. |
 | `DEMO_MODE` | no | `true` shows the demo banner. Set `false` at launch. |
-| `CONSTANT_CONTACT_CLIENT_ID` / `_SECRET` | for email | See INTEGRATIONS.md. |
+| `MAILERLITE_API_KEY` | for email | MailerLite API token. Mark it Sensitive. See INTEGRATIONS.md. |
+| `MAILERLITE_GROUP_ID`, `MAILERLITE_FROM_EMAIL` | optional | Weekly Cart group id and verified sender. |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | optional | AI drafts. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | seed only | First owner account. |
 

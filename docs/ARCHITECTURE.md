@@ -15,7 +15,7 @@ src/
     clicks.ts          click recording
     affiliate/         connector interface, registry, one file per network
     automation/        normalize, categorize, quality flags, import pipeline, jobs, engine
-    email/             Constant Contact client, newsletter selection and templates
+    email/             MailerLite client, newsletter selection and templates
     ai/draft.ts        optional AI article drafts (always reviewed)
     auth.ts, session.ts, crypto.ts, ratelimit.ts, log.ts, settings.ts, seo.ts
 prisma/                schema, seed, seed data
@@ -41,6 +41,6 @@ tests/                 unit tests (node:test via tsx)
 1. Brand, data model, public site, deal engine, tracked links (done)
 2. Affiliate connectors and import pipeline (done)
 3. Automation jobs, monitoring, alerts (done)
-4. Constant Contact, newsletters (done)
+4. MailerLite, newsletters (done; moved from Constant Contact)
 5. Admin, CMS, SEO, analytics, commissions (done)
 6. Next: Amazon PA-API, curated search landing pages, retailer logo ingestion from networks, per-user alert emails, Postgres full-text search.

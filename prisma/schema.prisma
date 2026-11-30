@@ -106,11 +106,11 @@ model RetailerCategory {
   @@id([retailerId, categoryId])
 }
 
-// ─── Integrations (affiliate networks + Constant Contact) ─────────────────
+// ─── Integrations (affiliate networks + MailerLite) ───────────────────────
 
 model Integration {
   id                   String             @id @default(cuid())
-  key                  String             @unique // impact | cj | awin | rakuten | shareasale | amazon | direct | constant_contact
+  key                  String             @unique // impact | cj | awin | rakuten | shareasale | amazon | direct | mailerlite
   kind                 String // AFFILIATE | EMAIL
   name                 String
   status               String             @default("NOT_CONFIGURED") // NOT_CONFIGURED | CONFIGURED | CONNECTED | ERROR | DISABLED
@@ -309,7 +309,7 @@ model ContactMessage {
   createdAt DateTime @default(now())
 }
 
-// ─── Email (Constant Contact is the system of record) ─────────────────────
+// ─── Email (MailerLite is the system of record) ───────────────────────────
 
 model Subscriber {
   id            String    @id @default(cuid())
@@ -323,7 +323,7 @@ model Subscriber {
   tags          String    @default("[]") // JSON string[]
   status        String    @default("ACTIVE") // ACTIVE | UNSUBSCRIBED | SUPPRESSED
   syncStatus    String    @default("PENDING") // PENDING | SYNCED | ERROR | SKIPPED
-  ccContactId   String?
+  espContactId  String?   @map("ccContactId") // MailerLite subscriber id (column kept from the Constant Contact era)
   lastSyncedAt  DateTime?
   syncError     String?
   unsubscribedAt DateTime?
@@ -347,10 +347,10 @@ model NewsletterCampaign {
   approvedAt    DateTime?
   rejectedReason String?
   scheduledFor  DateTime?
-  ccCampaignId  String?
-  ccActivityId  String?
+  espCampaignId String?   @map("ccCampaignId") // MailerLite campaign id
+  ccActivityId  String? // unused since the move to MailerLite; kept so existing rows aren't dropped
   sentAt        DateTime?
-  // metrics as reported by Constant Contact (null = not reported yet)
+  // metrics as reported by MailerLite (null = not reported yet)
   sends         Int?
   opens         Int?
   clicks        Int?

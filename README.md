@@ -12,7 +12,7 @@ An automation-first affiliate shopping and savings marketplace. Shoppers browse 
 | Deal engine | Copy-code flow (copy, confirm, reveal "Go to store"), tracked `/go/:id` redirects that keep network parameters intact, "did it work?" feedback, expired-code reports, automatic expiry. Nothing is ever shown as verified unless a person tested it. |
 | Affiliate layer | Connectors for Impact, CJ, Awin, Rakuten, ShareASale, Amazon Associates and direct JSON/CSV feeds. One normalized schema, raw payloads preserved, several programs per retailer. Credentials encrypted with AES-256-GCM. |
 | Automation | Scheduled imports, dedupe, normalization, auto-categorization, data-quality flags, lifecycle (schedule, expire, rescore), link monitoring, subscriber sync, weekly newsletter drafts, commission import. Every run is logged, failures alert and back off, jobs can be paused. |
-| Email | Constant Contact v3 via OAuth (PKCE). Consent-first signups with interests and source, unsubscribes synced back, branded templates with disclosures. Newsletters are drafted automatically but never sent without approval and an owner-level authorization. |
+| Email | MailerLite API (token from the environment). Consent-first signups with interests and source, unsubscribes synced back, branded templates with disclosures. Newsletters are drafted automatically but never sent without approval and an owner-level authorization. |
 | Admin | Role-based (Owner, Admin, Editor, Analyst). Deals, retailers and programs, categories, homepage, CMS with reviewed AI drafts, SEO, integrations, newsletter, automation, analytics, commissions, feedback, alerts, activity log, team, settings. |
 
 ## Quick start
@@ -40,7 +40,7 @@ The seed loads 30 real store names with sample offers so the site can be preview
 
 - [docs/BRAND_GUIDE.md](docs/BRAND_GUIDE.md): logo system, color, type, voice
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the pieces fit together
-- [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md): exactly what each network and Constant Contact needs
+- [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md): exactly what each network and MailerLite needs
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): Postgres, hosting, worker or cron, backups
 - [docs/LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md): what to do before going live
 

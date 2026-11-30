@@ -3,7 +3,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { INTERESTS, NEWSLETTERS } from "@/lib/constants";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
-import { ccIsConnected, upsertContact } from "@/lib/email/constantContact";
+import { mlIsConnected, upsertSubscriber } from "@/lib/email/mailerlite";
 
 const CONSENT_TEXT = "Yes, email me The Weekly Cart and deal alerts from The Good Cart. Unsubscribe anytime.";
 const Body = z.object({
@@ -37,10 +37,10 @@ export async function POST(req: NextRequest) {
     create: { email: b.email, firstName: b.firstName || null, source: b.source, consent: true, consentAt: now, consentText: CONSENT_TEXT, interests: JSON.stringify(interests), tags: JSON.stringify(tags) },
   });
 
-  if (await ccIsConnected()) {
+  if (await mlIsConnected()) {
     try {
-      const id = await upsertContact({ email: sub.email, firstName: sub.firstName, interests, newsletters: b.newsletters });
-      await db.subscriber.update({ where: { id: sub.id }, data: { ccContactId: id, syncStatus: "SYNCED", lastSyncedAt: new Date(), syncError: null } });
+      const id = await upsertSubscriber({ email: sub.email, firstName: sub.firstName, interests, newsletters: b.newsletters, consentAt: now, freshOptIn: true });
+      await db.subscriber.update({ where: { id: sub.id }, data: { espContactId: id, syncStatus: "SYNCED", lastSyncedAt: new Date(), syncError: null } });
     } catch (e) {
       await db.subscriber.update({ where: { id: sub.id }, data: { syncStatus: "ERROR", syncError: e instanceof Error ? e.message.slice(0, 300) : "sync failed" } });
     }

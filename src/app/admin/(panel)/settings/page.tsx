@@ -54,7 +54,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
       {sp.error && <div className="notice err">{sp.error}</div>}{sp.saved && <div className="notice ok">Saved.</div>}{sp.purged && <div className="notice ok">Demo data removed ({sp.purged} deals). Logged in the activity log.</div>}
       <div className="grid grid-2" style={{ alignItems: "start" }}>
         <div className="card"><h2>Email sending</h2>
-          <p className="small mb-2">When off, approved newsletters can only become drafts in Constant Contact. Turn this on to allow scheduling real sends from this admin. Each send still needs an approved campaign and a confirmation.</p>
+          <p className="small mb-2">When off, approved newsletters can only become drafts in MailerLite. Turn this on to allow scheduling real sends from this admin. Each send still needs an approved campaign and a confirmation.</p>
           {owner ? <form action={saveSending}><label className="check mb-2"><input type="checkbox" name="allowScheduling" defaultChecked={s["newsletter.allowScheduling"] === "true"} /> <span>Allow scheduling newsletter sends from The Good Cart admin</span></label><button className="btn btn-outline btn-sm">Save</button></form>
             : <p className="small">Currently <strong>{s["newsletter.allowScheduling"] === "true" ? "on" : "off"}</strong>. Only the owner can change this.</p>}
         </div>

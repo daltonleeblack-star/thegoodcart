@@ -7,7 +7,7 @@ import { clientIp, rateLimit } from "@/lib/ratelimit";
 function classifySource(ref: string | null, search: string, selfHost: string | null): string {
   const q = new URLSearchParams(search || "");
   const medium = q.get("utm_medium")?.toLowerCase();
-  if (medium === "email" || q.get("utm_source")?.includes("constantcontact")) return "email";
+  if (medium === "email" || /mailerlite|constantcontact/.test(q.get("utm_source") ?? "")) return "email";
   if (medium && /cpc|paid|ppc/.test(medium)) return "paid";
   const host = hostOf(ref);
   if (!host || host === selfHost) return "direct";

@@ -5,10 +5,10 @@ import { requireStaff } from "@/lib/auth";
 import { parseJson } from "@/lib/json";
 import { formatDate, siteUrl } from "@/lib/utils";
 import { CONNECTORS } from "@/lib/affiliate/registry";
-import { CC_REDIRECT_PATH, ccConfigured, type CcSettings } from "@/lib/email/constantContact";
+import { ML_KEY, mlConfigured, mlSettings } from "@/lib/email/mailerlite";
 import { NEWSLETTERS } from "@/lib/constants";
 import { Check, Text } from "../../../_ui";
-import { ccSaveSender, ccSetup, disconnect, importNow, runTest, saveCreds, saveIntegrationSettings, syncAdvertisers, uploadFeed } from "../actions";
+import { disconnect, mlSaveSender, mlSetup, mlTest, importNow, runTest, saveCreds, saveIntegrationSettings, syncAdvertisers, uploadFeed } from "../actions";
 
 export default async function IntegrationDetail({ params, searchParams }: { params: Promise<{ key: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   await requireStaff("integrations:manage");
@@ -26,36 +26,35 @@ export default async function IntegrationDetail({ params, searchParams }: { para
     </>
   );
 
-  if (key === "constant_contact") {
-    const s = settings as unknown as CcSettings;
+  if (key === ML_KEY) {
+    const s = await mlSettings();
+    const configured = mlConfigured();
     return (
       <>{head}
         <div className="split">
           <div className="stack">
             <div className="card">
-              <h2>1. App credentials</h2>
-              {ccConfigured() ? <p className="small">Client ID and secret are set in the server environment.</p> : <p className="small">Set <code>CONSTANT_CONTACT_CLIENT_ID</code> and <code>CONSTANT_CONTACT_CLIENT_SECRET</code> in the server environment. Create the app at developer.constantcontact.com and add this redirect URI:</p>}
-              <pre className="log">{siteUrl(CC_REDIRECT_PATH)}</pre>
+              <h2>1. API token</h2>
+              {configured ? <p className="small">MAILERLITE_API_KEY is set in the server environment. It never leaves the server.</p> : <p className="small">Create a token in MailerLite → Integrations → MailerLite API, then add it to the server environment as <code>MAILERLITE_API_KEY</code> (in Vercel, mark it Sensitive) and redeploy.</p>}
             </div>
             <div className="card">
-              <h2>2. Connect your account</h2>
-              <p className="small mb-2">{integ.status === "CONNECTED" ? "Connected. Tokens are stored encrypted and refresh automatically." : "Sign in to Constant Contact and approve access to contacts and campaigns."}</p>
-              {ccConfigured() ? <a className="btn btn-primary btn-sm" href="/api/integrations/constant-contact/connect">{integ.status === "CONNECTED" ? "Reconnect" : "Connect Constant Contact"}</a> : <button className="btn btn-primary btn-sm" disabled>Add app credentials first</button>}
+              <h2>2. Test the connection</h2>
+              <p className="small mb-2">{integ.status === "CONNECTED" ? "Connected. MailerLite accepted the token on the last test." : integ.lastError ?? "Checks the token with a read-only request. Signups only sync after this passes."}</p>
+              <form action={mlTest}><button className="btn btn-primary btn-sm" disabled={!configured}>{integ.status === "CONNECTED" ? "Test again" : "Test connection"}</button></form>
             </div>
             <div className="card">
-              <h2>3. Lists & interest tags</h2>
-              <p className="small mb-1">Creates one list per newsletter and one tag per shopper interest, or reuses ones that already exist.</p>
-              <ul className="small mb-2">{Object.entries(NEWSLETTERS).map(([k, n]) => <li key={k}>{n.name}: {s.listIds?.[k] ? <code>{s.listIds[k].slice(0, 8)}…</code> : <span className="muted">not set up</span>}</li>)}</ul>
-              <form action={ccSetup}><button className="btn btn-outline btn-sm" disabled={integ.status !== "CONNECTED"}>Set up lists & tags</button></form>
+              <h2>3. Groups & interests</h2>
+              <p className="small mb-1">Each newsletter is a MailerLite group. The Weekly Cart uses <code>MAILERLITE_GROUP_ID</code> when it&apos;s set. Setup creates or reuses the others, plus an Interests field that holds each subscriber&apos;s chosen interests.</p>
+              <ul className="small mb-2">{Object.entries(NEWSLETTERS).map(([k, n]) => <li key={k}>{n.name}: {s.groupIds?.[k] ? <code>{s.groupIds[k]}</code> : <span className="muted">not set up</span>}</li>)}<li>Interests field: {s.interestsField ? <code>{s.interestsField}</code> : <span className="muted">not set up</span>}</li></ul>
+              <form action={mlSetup}><button className="btn btn-outline btn-sm" disabled={integ.status !== "CONNECTED"}>Set up groups</button></form>
             </div>
             <div className="card">
               <h2>4. Sender</h2>
-              <form action={ccSaveSender}><div className="form-grid"><Text name="fromName" label="From name" value={s.fromName ?? "The Good Cart"} /><Text name="fromEmail" label="From email" type="email" value={s.fromEmail} hint="Must be a verified address in your Constant Contact account." /><Text name="replyTo" label="Reply-to" type="email" value={s.replyTo} /></div><button className="btn btn-outline btn-sm">Save sender</button></form>
+              <form action={mlSaveSender}><div className="form-grid"><Text name="fromName" label="From name" value={s.fromName ?? "The Good Cart"} /><Text name="fromEmail" label="From email" type="email" value={s.fromEmail} hint="Must be a verified sender in MailerLite." /><Text name="replyTo" label="Reply-to" type="email" value={s.replyTo} /></div><button className="btn btn-outline btn-sm">Save sender</button></form>
             </div>
           </div>
           <aside className="stack">
-            <div className="card"><h2>How sending works</h2><p className="small">The weekly job prepares a draft here for approval. Approving creates a <strong>draft</strong> campaign in Constant Contact. Scheduling is off until the owner enables it in Settings, and nothing is ever sent without someone pressing schedule.</p></div>
-            {integ.encryptedCredentials && <div className="card"><h2>Disconnect</h2><form action={disconnect} className="row"><Hidden /><input name="confirm" className="input" placeholder="Type DISCONNECT" style={{ maxWidth: 170 }} /><button className="btn btn-danger btn-sm">Disconnect</button></form></div>}
+            <div className="card"><h2>How sending works</h2><p className="small">The weekly job prepares a draft here for approval. Approving lets you create a <strong>draft</strong> campaign in MailerLite. On MailerLite&apos;s free plan the email body is built in MailerLite&apos;s editor, because custom HTML needs a paid plan. Scheduling is off until the owner enables it in Settings, and nothing is ever sent without someone pressing schedule.</p></div>
           </aside>
         </div>
       </>

@@ -7,8 +7,8 @@ import { parseJson } from "@/lib/json";
 import { connectorContext, getConnector, saveCredentials, testIntegration } from "@/lib/affiliate/registry";
 import { parseFeed } from "@/lib/affiliate/connectors/direct";
 import { importPromotions } from "@/lib/automation/pipeline";
-import { ccIsConnected, ensureListsAndTags } from "@/lib/email/constantContact";
-import { INTERESTS, NEWSLETTERS } from "@/lib/constants";
+import { ensureGroupsAndFields, ML_KEY, mlConfigured, mlIsConnected, testConnection } from "@/lib/email/mailerlite";
+import { NEWSLETTERS } from "@/lib/constants";
 import { slugify } from "@/lib/utils";
 import { bool, fail, refresh, str } from "../../_lib";
 
@@ -111,22 +111,31 @@ export async function syncAdvertisers(fd: FormData) {
   msg(key, `Advertisers synced: ${linked} linked to existing retailers, ${updated} updated, ${unmatched} without a matching retailer (add them under Retailers if you want them).`);
 }
 
-export async function ccSetup(fd: FormData) {
+export async function mlTest() {
   const user = await requireStaff("integrations:manage");
-  if (!(await ccIsConnected())) fail(back("constant_contact"), "Connect Constant Contact first.");
-  try { await ensureListsAndTags(NEWSLETTERS, INTERESTS); }
-  catch (e) { fail(back("constant_contact"), `Setup failed: ${e instanceof Error ? e.message : String(e)}`); }
-  await logActivity(user, "integration.cc.setup", "Created or matched Constant Contact lists and interest tags");
-  msg("constant_contact", "Lists and tags are ready.");
+  if (!mlConfigured()) fail(back(ML_KEY), "Add MAILERLITE_API_KEY to the server environment first.");
+  const r = await testConnection();
+  await logActivity(user, "integration.test", `MailerLite connection test ${r.ok ? "passed" : "failed"}`, { entityType: "Integration" });
+  if (!r.ok) fail(back(ML_KEY), r.message);
+  msg(ML_KEY, "Connected. MailerLite accepted the API token.");
 }
 
-export async function ccSaveSender(fd: FormData) {
+export async function mlSetup() {
   const user = await requireStaff("integrations:manage");
-  const row = await db.integration.findUniqueOrThrow({ where: { key: "constant_contact" } });
+  if (!(await mlIsConnected())) fail(back(ML_KEY), "Test the MailerLite connection first.");
+  try { await ensureGroupsAndFields(NEWSLETTERS); }
+  catch (e) { fail(back(ML_KEY), `Setup failed: ${e instanceof Error ? e.message : String(e)}`); }
+  await logActivity(user, "integration.ml.setup", "Created or matched MailerLite groups and the Interests field");
+  msg(ML_KEY, "Groups and the Interests field are ready.");
+}
+
+export async function mlSaveSender(fd: FormData) {
+  const user = await requireStaff("integrations:manage");
+  const row = await db.integration.findUniqueOrThrow({ where: { key: ML_KEY } });
   const s = parseJson<Record<string, unknown>>(row.settings, {});
-  await db.integration.update({ where: { key: "constant_contact" }, data: { settings: JSON.stringify({ ...s, fromName: str(fd, "fromName"), fromEmail: str(fd, "fromEmail"), replyTo: str(fd, "replyTo") }) } });
-  await logActivity(user, "integration.cc.sender", "Updated newsletter sender details");
-  msg("constant_contact", "Sender details saved. The from address must be verified in Constant Contact.");
+  await db.integration.update({ where: { key: ML_KEY }, data: { settings: JSON.stringify({ ...s, fromName: str(fd, "fromName"), fromEmail: str(fd, "fromEmail"), replyTo: str(fd, "replyTo") }) } });
+  await logActivity(user, "integration.ml.sender", "Updated newsletter sender details");
+  msg(ML_KEY, "Sender details saved. The from address must be verified in MailerLite.");
 }
 
 export async function disconnect(fd: FormData) {
