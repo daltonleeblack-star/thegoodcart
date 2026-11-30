@@ -54,7 +54,9 @@ async function main() {
     const settings = c.key === "direct" ? { feedUrl: `${site}/demo/feed.json`, format: "json", demo: "true" } : {};
     await db.integration.upsert({ where: { key: c.key }, update: { name: c.name }, create: { key: c.key, kind: "AFFILIATE", name: c.name, settings: JSON.stringify(settings) } });
   }
-  await db.integration.upsert({ where: { key: "constant_contact" }, update: {}, create: { key: "constant_contact", kind: "EMAIL", name: "Constant Contact", settings: JSON.stringify({ fromName: "The Good Cart" }) } });
+  await db.integration.upsert({ where: { key: "mailerlite" }, update: {}, create: { key: "mailerlite", kind: "EMAIL", name: "MailerLite", settings: JSON.stringify({ fromName: "The Good Cart" }) } });
+  // The Constant Contact row from earlier builds was never connected; remove it only if it holds no credentials.
+  await db.integration.deleteMany({ where: { key: "constant_contact", encryptedCredentials: null } });
 
   await syncJobRegistry();
 

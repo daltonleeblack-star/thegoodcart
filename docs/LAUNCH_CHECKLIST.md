@@ -16,9 +16,9 @@
 - [ ] Amazon: set the Associate tag; don't display Amazon prices.
 
 ## Email
-- [ ] Connect Constant Contact, run **Set up lists & tags**, set a verified sender.
-- [ ] Add your physical mailing address in Constant Contact (required by CAN-SPAM; it appears in their footer).
-- [ ] Send yourself a test from Constant Contact before the first real campaign.
+- [ ] Add `MAILERLITE_API_KEY` (and `MAILERLITE_GROUP_ID`), then **Test connection** and **Set up groups** in Admin → Integrations → MailerLite. Set a verified sender.
+- [ ] Add your physical mailing address in MailerLite (required by CAN-SPAM; it appears in their footer).
+- [ ] Save the Weekly Deals layout as a MailerLite template, and send yourself a test before the first real campaign.
 - [ ] Decide whether the Owner should enable scheduling from the admin (off by default).
 
 ## Legal (have a lawyer review)

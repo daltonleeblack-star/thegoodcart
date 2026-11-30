@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { requireStaff } from "@/lib/auth";
 import { INTERESTS, NEWSLETTERS } from "@/lib/constants";
 import { getSetting } from "@/lib/settings";
-import { ccIsConnected } from "@/lib/email/constantContact";
+import { mlIsConnected } from "@/lib/email/mailerlite";
 import { formatDate } from "@/lib/utils";
 import { Flash } from "../../_ui";
 import { prepareNow } from "./actions";
@@ -14,14 +14,14 @@ export default async function AdminNewsletter({ searchParams }: { searchParams: 
     db.newsletterCampaign.findMany({ orderBy: { createdAt: "desc" }, take: 50 }),
     db.subscriber.groupBy({ by: ["status"], _count: true }),
     db.subscriber.count({ where: { status: "ACTIVE", syncStatus: { in: ["PENDING", "ERROR"] } } }),
-    getSetting("newsletter.allowScheduling"), ccIsConnected(),
+    getSetting("newsletter.allowScheduling"), mlIsConnected(),
   ]);
   const sc = Object.fromEntries(subs.map((s) => [s.status, s._count]));
   return (
     <>
       <div className="admin-top"><div><h1>Newsletter</h1><p className="sub">Drafts are prepared automatically every week. You approve, edit, schedule or reject. Nothing sends on its own.</p></div><Link className="btn btn-outline btn-sm" href="/admin/newsletter/subscribers">Subscribers</Link></div>
       <Flash sp={await searchParams} />
-      {!connected && <div className="notice">Constant Contact isn’t connected yet, so signups are stored here and will sync once you connect it in <Link href="/admin/integrations/constant_contact">Integrations</Link>.</div>}
+      {!connected && <div className="notice">MailerLite isn’t connected yet, so signups are stored here and will sync once you connect it in <Link href="/admin/integrations/mailerlite">Integrations</Link>.</div>}
       <div className="kpis">
         <div className="kpi"><div className="v">{sc.ACTIVE ?? 0}</div><div className="l">Active subscribers</div></div>
         <div className="kpi"><div className="v">{pendingSync}</div><div className="l">Waiting to sync</div></div>

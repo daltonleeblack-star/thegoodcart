@@ -46,13 +46,13 @@ export default async function CampaignPage({ params, searchParams }: { params: P
               <div className="row mb-1"><button className="btn btn-primary btn-sm" name="decision" value="approve" disabled={c.status === "APPROVED"}>{c.status === "APPROVED" ? "Approved" : "Approve"}</button></div>
               <div className="row"><input name="reason" className="input" placeholder="Reason (if rejecting)" style={{ maxWidth: 200 }} /><button className="link-btn small" name="decision" value="reject">Reject</button></div>
             </form></div>}
-          {approver && c.status === "APPROVED" && <div className="card"><h2>Constant Contact</h2>
-            {c.ccActivityId ? <p className="small mb-2">Draft created in Constant Contact (campaign {c.ccCampaignId?.slice(0, 8)}…). You can also review and send it from there.</p> : <form action={pushDraft} className="mb-2"><Hidden /><button className="btn btn-outline btn-sm">Create draft in Constant Contact</button><p className="hint">Creates a draft only. Nothing is scheduled or sent.</p></form>}
-            {c.ccActivityId && (allow === "true" ? (
+          {approver && c.status === "APPROVED" && <div className="card"><h2>MailerLite</h2>
+            {c.espCampaignId ? <p className="small mb-2">Draft created in MailerLite (campaign {c.espCampaignId}). Review it there, and on the free plan build the body in MailerLite’s editor using the preview on this page.</p> : <form action={pushDraft} className="mb-2"><Hidden /><button className="btn btn-outline btn-sm">Create draft in MailerLite</button><p className="hint">Creates a draft only. Nothing is scheduled or sent.</p></form>}
+            {c.espCampaignId && (allow === "true" ? (
               <form action={schedule}><Hidden /><Text name="when" label="Send at" type="datetime-local" /><label className="check mb-2"><input type="checkbox" name="confirm" /> <span>I understand this schedules a real email to the list.</span></label><button className="btn btn-primary btn-sm">Schedule send</button></form>
-            ) : <p className="small muted">Scheduling from here is turned off. The owner can allow it in Settings → Email sending, or you can send from Constant Contact directly.</p>)}
+            ) : <p className="small muted">Scheduling from here is turned off. The owner can allow it in Settings → Email sending, or you can send from MailerLite directly.</p>)}
           </div>}
-          {c.ccActivityId && <div className="card"><h2>Results</h2><p className="small mb-1">{c.sends ? `${c.sends} sent · ${c.opens ?? 0} opens · ${c.clicks ?? 0} clicks · ${c.unsubscribes ?? 0} unsubscribes` : "No results yet."}{c.metricsAt ? ` (as of ${formatDate(c.metricsAt)})` : ""}</p><form action={refreshStats}><Hidden /><button className="link-btn small">Refresh from Constant Contact</button></form></div>}
+          {c.espCampaignId && <div className="card"><h2>Results</h2><p className="small mb-1">{c.sends ? `${c.sends} sent · ${c.opens ?? 0} opens · ${c.clicks ?? 0} clicks · ${c.unsubscribes ?? 0} unsubscribes` : "No results yet."}{c.metricsAt ? ` (as of ${formatDate(c.metricsAt)})` : ""}</p><form action={refreshStats}><Hidden /><button className="link-btn small">Refresh from MailerLite</button></form></div>}
           {c.rejectedReason && <div className="card"><h2>Rejected</h2><p className="small">{c.rejectedReason}</p></div>}
         </aside>
       </div>

@@ -56,7 +56,7 @@ This disclosure follows the U.S. Federal Trade Commission's Guides Concerning th
 
 ## What we collect
 
-- **Newsletter signups:** your email address, optional first name, the interests you choose, where you signed up, and a record of your consent (time and wording). This is stored by us and by our email provider, Constant Contact.
+- **Newsletter signups:** your email address, optional first name, the interests you choose, where you signed up, and a record of your consent (time and wording). This is stored by us and by our email provider, MailerLite.
 - **Optional accounts:** email, name and a securely hashed password, plus the deals and stores you save.
 - **Usage information:** pages viewed and deal clicks, used to understand which deals are useful and to report to retailers' affiliate programs. IP addresses and browser details are hashed, not stored in raw form. An anonymous analytics identifier is set only if you choose *Accept analytics*.
 - **Messages you send us** through the contact, feedback or deal-submission forms.
@@ -67,7 +67,7 @@ To send the emails you asked for, to show and rank deals, to verify offers using
 
 ## Who we share it with
 
-- **Constant Contact**, to deliver newsletters you've subscribed to.
+- **MailerLite**, to deliver newsletters you've subscribed to.
 - **Affiliate networks and retailers** receive a click identifier when you follow an affiliate link, so they can attribute a purchase. They may set their own cookies under their own privacy policies.
 - **Service providers** who host and secure the site, under contract.
 - Where required by law.

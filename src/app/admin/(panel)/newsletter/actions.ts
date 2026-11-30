@@ -7,7 +7,7 @@ import { parseJson } from "@/lib/json";
 import { getSetting } from "@/lib/settings";
 import { NEWSLETTERS } from "@/lib/constants";
 import { prepareCampaign, renderCampaignHtml, type NewsletterType } from "@/lib/email/newsletter";
-import { campaignStats, ccIsConnected, ccSettings, createDraftCampaign, scheduleCampaign } from "@/lib/email/constantContact";
+import { campaignStats, createDraftCampaign, mlIsConnected, mlSettings, scheduleCampaign } from "@/lib/email/mailerlite";
 import { bool, date, fail, refresh, str } from "../../_lib";
 
 const back = (id: string) => `/admin/newsletter/${id}`;
@@ -25,7 +25,7 @@ export async function saveCampaign(fd: FormData) {
   const user = await requireStaff("newsletter:edit");
   const id = str(fd, "id")!;
   const c = await db.newsletterCampaign.findUniqueOrThrow({ where: { id } });
-  if (["SENT", "SCHEDULED"].includes(c.status)) fail(back(id), "This campaign is already scheduled or sent. Edit it in Constant Contact.");
+  if (["SENT", "SCHEDULED"].includes(c.status)) fail(back(id), "This campaign is already scheduled or sent. Edit it in MailerLite.");
   const refs = (str(fd, "deals") ?? "").split(/[\s,]+/).filter(Boolean);
   const found = await db.deal.findMany({ where: { OR: [{ id: { in: refs } }, { slug: { in: refs } }] }, select: { id: true, slug: true } });
   const dealIds = refs.map((r) => found.find((d) => d.id === r || d.slug === r)?.id).filter(Boolean);
@@ -51,7 +51,7 @@ export async function decide(fd: FormData) {
   }
   await resolveAlertByKey(`newsletter:${id}`);
   refresh("/admin/newsletter");
-  done(id, str(fd, "decision") === "reject" ? "Rejected." : "Approved. Next: create it as a draft in Constant Contact.");
+  done(id, str(fd, "decision") === "reject" ? "Rejected." : "Approved. Next: create it as a draft in MailerLite.");
 }
 
 export async function pushDraft(fd: FormData) {
@@ -59,16 +59,18 @@ export async function pushDraft(fd: FormData) {
   const id = str(fd, "id")!;
   const c = await db.newsletterCampaign.findUniqueOrThrow({ where: { id } });
   if (c.status !== "APPROVED") fail(back(id), "Approve the campaign first.");
-  if (!(await ccIsConnected())) fail(back(id), "Connect Constant Contact in Integrations first.");
-  const s = await ccSettings();
-  const listId = s.listIds?.[c.type];
-  if (!listId) fail(back(id), "Run “Set up lists & tags” in Integrations → Constant Contact first.");
+  if (!(await mlIsConnected())) fail(back(id), "Connect MailerLite in Integrations first.");
+  const s = await mlSettings();
+  const groupId = s.groupIds?.[c.type];
+  if (!groupId) fail(back(id), "Set MAILERLITE_GROUP_ID or run “Set up groups” in Integrations → MailerLite first.");
   let r;
-  try { r = await createDraftCampaign({ name: c.name, subject: c.subject, preheader: c.preheader, html: c.html ?? (await renderCampaignHtml(id)), listIds: [listId] }); }
-  catch (e) { fail(back(id), `Constant Contact rejected the draft: ${e instanceof Error ? e.message : String(e)}`); }
-  await db.newsletterCampaign.update({ where: { id }, data: { ccCampaignId: r.campaignId, ccActivityId: r.activityId } });
-  await logActivity(user, "newsletter.cc_draft", `Created ${c.name} as a draft in Constant Contact (not scheduled)`, { entityType: "NewsletterCampaign", entityId: id });
-  done(id, "Draft created in Constant Contact. It has not been scheduled or sent.");
+  try { r = await createDraftCampaign({ name: c.name, subject: c.subject, html: c.html ?? (await renderCampaignHtml(id)), groupIds: [groupId] }); }
+  catch (e) { fail(back(id), `MailerLite rejected the draft: ${e instanceof Error ? e.message : String(e)}`); }
+  await db.newsletterCampaign.update({ where: { id }, data: { espCampaignId: r.campaignId } });
+  await logActivity(user, "newsletter.esp_draft", `Created ${c.name} as a draft in MailerLite (not scheduled)`, { entityType: "NewsletterCampaign", entityId: id });
+  done(id, r.htmlIncluded
+    ? "Draft created in MailerLite with the approved design. It has not been scheduled or sent."
+    : "Draft created in MailerLite with the subject, sender and group. Your MailerLite plan doesn't accept custom HTML, so build the body in MailerLite's editor using the preview here. It has not been scheduled or sent.");
 }
 
 export async function schedule(fd: FormData) {
@@ -77,11 +79,11 @@ export async function schedule(fd: FormData) {
   // Sending requires an explicit owner-level authorization setting, an approved campaign and a typed confirmation.
   if ((await getSetting("newsletter.allowScheduling")) !== "true") fail(back(id), "Scheduling is turned off. The owner can allow it in Settings → Email sending.");
   const c = await db.newsletterCampaign.findUniqueOrThrow({ where: { id } });
-  if (c.status !== "APPROVED" || !c.ccActivityId) fail(back(id), "Approve the campaign and create the Constant Contact draft first.");
+  if (c.status !== "APPROVED" || !c.espCampaignId) fail(back(id), "Approve the campaign and create the MailerLite draft first.");
   const when = date(fd, "when");
   if (!when || when.getTime() < Date.now() + 10 * 60_000) fail(back(id), "Pick a time at least 10 minutes from now.");
   if (!bool(fd, "confirm")) fail(back(id), "Tick the confirmation to schedule a real send.");
-  try { await scheduleCampaign(c.ccActivityId, when); } catch (e) { fail(back(id), `Scheduling failed: ${e instanceof Error ? e.message : String(e)}`); }
+  try { await scheduleCampaign(c.espCampaignId, when); } catch (e) { fail(back(id), `Scheduling failed: ${e instanceof Error ? e.message : String(e)}`); }
   await db.newsletterCampaign.update({ where: { id }, data: { status: "SCHEDULED", scheduledFor: when } });
   await logActivity(user, "newsletter.schedule", `Scheduled ${c.name} for ${when.toISOString()}`, { entityType: "NewsletterCampaign", entityId: id });
   done(id, `Scheduled for ${when.toLocaleString()}.`);
@@ -91,13 +93,12 @@ export async function refreshStats(fd: FormData) {
   await requireStaff("newsletter:edit");
   const id = str(fd, "id")!;
   const c = await db.newsletterCampaign.findUniqueOrThrow({ where: { id } });
-  if (!c.ccActivityId) fail(back(id), "No Constant Contact campaign yet.");
+  if (!c.espCampaignId) fail(back(id), "No MailerLite campaign yet.");
   try {
-    const [r] = await campaignStats([c.ccActivityId]);
-    const st = r?.stats ?? {};
-    await db.newsletterCampaign.update({ where: { id }, data: { sends: st.em_sends ?? null, opens: st.em_opens ?? null, clicks: st.em_clicks ?? null, unsubscribes: st.em_optouts ?? null, metricsAt: new Date(), ...(st.em_sends ? { status: "SENT", sentAt: c.sentAt ?? new Date() } : {}) } });
+    const st = await campaignStats(c.espCampaignId);
+    await db.newsletterCampaign.update({ where: { id }, data: { sends: st.sends, opens: st.opens, clicks: st.clicks, unsubscribes: st.unsubscribes, metricsAt: new Date(), ...(st.sends ? { status: "SENT", sentAt: c.sentAt ?? new Date() } : {}) } });
   } catch (e) { fail(back(id), `Couldn’t load stats: ${e instanceof Error ? e.message : String(e)}`); }
-  done(id, "Stats updated from Constant Contact.");
+  done(id, "Stats updated from MailerLite.");
 }
 
 export async function setSubscriberStatus(fd: FormData) {

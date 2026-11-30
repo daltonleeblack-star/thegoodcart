@@ -77,7 +77,7 @@ export function emailTemplate(p: { title: string; preheader: string; intro: stri
   const F = "#1F3329", F2 = "#2E4A3D", B = "#B08D57", P = "#ECE7DC";
   const serif = "Spectral, Georgia, 'Times New Roman', serif";
   const sans = "'Space Grotesk', 'Helvetica Neue', Arial, sans-serif";
-  const utm = `utm_source=constantcontact&utm_medium=email&utm_campaign=${encodeURIComponent(p.campaignId)}`;
+  const utm = `utm_source=mailerlite&utm_medium=email&utm_campaign=${encodeURIComponent(p.campaignId)}`;
   const rows = p.deals.map((d) => `
       <tr><td style="padding:0 32px 16px 32px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border:1px solid #DCD5C6;border-radius:10px;">
@@ -122,6 +122,7 @@ export function emailTemplate(p: { title: string; preheader: string; intro: stri
     </td></tr>
   </table>
 </td></tr></table>
-[[trackingImage]]
+<!-- {$unsubscribe} is MailerLite's merge tag. MailerLite adds its standard footer (sender name and mailing address from the account) when the HTML doesn't include them. -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:0 16px 28px;font:400 12px/1.6 ${sans};color:#4C5A52;">You're getting this because you signed up at The Good Cart. <a href="{$unsubscribe}" style="color:${F};">Unsubscribe</a></td></tr></table>
 </body></html>`;
 }
