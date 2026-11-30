@@ -357,3 +357,26 @@ p { margin: 0 0 1em; }
 .thumb picture img { width: 100%; height: 100%; object-fit: cover; }
 .page-banner-2x1 { aspect-ratio: 2/1; max-width: 640px; max-height: none; }
 @media (max-width: 640px) { .page-banner { aspect-ratio: 16/9; border-radius: 14px; } .page-banner-2x1 { aspect-ratio: 2/1; } }
+
+/* Signup prompts: lead strip, desktop popup, mobile bar */
+.lead-strip { background: var(--deep-forest); color: var(--paper); padding: 14px 0; }
+.lead-strip-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.lead-strip p { color: var(--paper); font-size: .95rem; }
+.lead-list { padding-left: 1.2em; margin: 10px 0 0; display: grid; gap: 8px; }
+.lead-tips { padding: 22px; }
+.signup-overlay { position: fixed; inset: 0; z-index: 80; background: rgba(31, 51, 41, .45); display: grid; place-items: center; padding: 16px; }
+.signup-popup { position: relative; width: min(100%, 440px); background: var(--deep-forest); color: var(--paper); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); padding: 32px 28px 28px; }
+.signup-popup h2 { color: var(--paper); font-size: 1.6rem; margin: 6px 0 8px; }
+.signup-popup .muted { color: #B9C2B9; }
+.signup-popup .input { background: rgba(255,255,255,.06); border-color: rgba(236,231,220,.28); color: var(--paper); }
+.signup-popup .input::placeholder { color: #9FAAA1; }
+.signup-popup .check { color: #C9D2C9; }
+.signup-popup .check input { accent-color: var(--brass); }
+.signup-popup a { color: var(--paper); }
+.signup-close { position: absolute; top: 8px; right: 10px; width: 36px; height: 36px; border: 0; background: transparent; color: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer; border-radius: 999px; }
+.signup-close:hover, .signup-close:focus-visible { background: rgba(236,231,220,.12); }
+.signup-bar { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 55; display: flex; align-items: center; background: var(--deep-forest); color: var(--paper); border-radius: 999px; box-shadow: var(--shadow-lg); padding: 4px 4px 4px 18px; }
+.signup-bar-link { flex: 1; display: flex; justify-content: space-between; gap: 12px; color: var(--paper); text-decoration: none; font-size: .9rem; padding: 8px 0; }
+.signup-bar-link span { color: var(--brass); }
+.signup-bar .signup-close { position: static; }
+@media (min-width: 861px) { .signup-bar { display: none; } }
