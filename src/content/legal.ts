@@ -18,6 +18,10 @@ export const LEGAL: Record<string, { title: string; description: string; eyebrow
 - **Paid is labeled.** If a retailer ever pays for a placement, it says *Sponsored*. Always.
 - **No account required.** Browse, copy codes and save favorites freely.
 
+## Who's behind it
+
+The Good Cart is run by Dalton Black in Kansas, as part of Wildwood Consulting. Dalton picks the deals, writes the guides and reads the inbox, so if something on the site is wrong or could be better, you'll be telling a real person.
+
 ## How The Good Cart is funded
 
 We're supported by affiliate commissions. When you click through to a retailer and make a purchase, the retailer may pay us a small commission. Your price is the same either way. Read our [affiliate disclosure](/affiliate-disclosure) for details.
