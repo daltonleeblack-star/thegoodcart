@@ -6,29 +6,31 @@ export const CONTACT_EMAIL = "hello@shopgoodcart.com";
 export const LEGAL: Record<string, { title: string; description: string; eyebrow: string; body: string }> = {
   about: {
     eyebrow: "About",
-    title: "A better way to shop",
-    description: "The Good Cart helps people shop smarter, discover good things and save money, with deals they can trust.",
-    body: `The Good Cart is a shopping and savings destination for everything on your list, from everyday essentials to the occasional splurge. We gather promo codes, sales and special offers from retailers across the web and present them clearly, so you can spend less time hunting and more time enjoying what you buy.
+    title: "Deals worth your time",
+    description: "I find the deals that are actually worth it and show them plainly, so you can save money without second-guessing.",
+    body: `Hi, I'm Dalton. I run The Good Cart from Kansas.
 
-## What we believe
+The idea is simple. I gather promo codes, sales and special offers from stores across the web, everything from the stuff you buy every week to the occasional splurge, and lay them out clearly. You spend less time hunting and more time enjoying what you bought.
 
-- **Trust is the product.** We never invent codes. A deal is labeled *Verified* only after a person on our team has confirmed it, and we show the date we checked.
-- **Expired means gone.** Offers leave the site automatically when they end.
-- **Value decides what you see.** Our rankings reflect real savings, freshness and what other shoppers report. How much we might earn never decides placement.
-- **Paid is labeled.** If a retailer ever pays for a placement, it says *Sponsored*. Always.
-- **No account required.** Browse, copy codes and save favorites freely.
+## How I run it
+
+- **I don't make up codes.** If a deal says *Verified*, I've checked it myself, and you'll see the date I did.
+- **Expired deals disappear.** When an offer ends, it comes off the site automatically.
+- **Your savings decide the order.** Deals are ranked by how much you save, how fresh they are and what other shoppers report. What I might earn never moves anything up the list.
+- **Paid spots get labeled.** If a store ever pays for placement, you'll see *Sponsored* on it. Every time.
+- **No account needed.** Browse, copy codes and save favorites without signing up.
 
 ## Who's behind it
 
-The Good Cart is run by Dalton Black in Kansas, as part of Wildwood Consulting. Dalton picks the deals, writes the guides and reads the inbox, so if something on the site is wrong or could be better, you'll be telling a real person.
+That's me, Dalton Black. The Good Cart is part of Wildwood Consulting, and I run it here in Kansas. I pick the deals, write the guides and read every email that comes in. So if something's wrong, or you think it could be better, you're telling a real person, and I'd genuinely like to hear it.
 
-## How The Good Cart is funded
+## How the site pays for itself
 
-We're supported by affiliate commissions. When you click through to a retailer and make a purchase, the retailer may pay us a small commission. Your price is the same either way. Read our [affiliate disclosure](/affiliate-disclosure) for details.
+The Good Cart runs on affiliate commissions. When you click through to a store and buy something, that store may pay me a small cut. You pay the same price either way. The [affiliate disclosure](/affiliate-disclosure) has the full details.
 
-## Get in touch
+## Say hi
 
-Have a question, a correction, or a deal we should know about? Email us at [hello@shopgoodcart.com](mailto:hello@shopgoodcart.com), use our [contact form](/contact), or [submit a deal](/submit-a-deal). Retailers and affiliate partners can reach us at the same address.`,
+Got a question, spotted a mistake, or found a deal I should know about? Email me at [hello@shopgoodcart.com](mailto:hello@shopgoodcart.com), use the [contact form](/contact), or [submit a deal](/submit-a-deal). Stores and affiliate partners can reach me at the same address.`,
   },
   "affiliate-disclosure": {
     eyebrow: "Transparency",
