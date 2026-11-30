@@ -45,6 +45,7 @@ export function Footer({ categories }: { categories: { slug: string; name: strin
             <ul>
               <li><Link href="/about">About</Link></li>
               <li><Link href="/contact">Contact</Link></li>
+              <li><a href="mailto:hello@shopgoodcart.com">hello@shopgoodcart.com</a></li>
               <li><Link href="/affiliate-disclosure">Affiliate disclosure</Link></li>
               <li><Link href="/privacy">Privacy policy</Link></li>
               <li><Link href="/terms">Terms of service</Link></li>
