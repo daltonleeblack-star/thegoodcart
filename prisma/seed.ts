@@ -21,9 +21,11 @@ async function main() {
   // Owner account
   const email = (process.env.ADMIN_EMAIL || "admin@thegoodcart.local").toLowerCase();
   if (!(await db.user.findUnique({ where: { email } }))) {
+    const fromEnv = Boolean(process.env.ADMIN_PASSWORD);
     const password = process.env.ADMIN_PASSWORD || randomBytes(12).toString("base64url");
     await db.user.create({ data: { email, name: "Owner", role: "OWNER", passwordHash: await bcrypt.hash(password, 12) } });
-    console.log(`Owner account: ${email} / ${password}`);
+    // Never echo a password that came from the environment: build logs are shared and kept.
+    console.log(fromEnv ? `Owner account created: ${email} (password from ADMIN_PASSWORD)` : `Owner account: ${email} / ${password}`);
   }
 
   // Categories
