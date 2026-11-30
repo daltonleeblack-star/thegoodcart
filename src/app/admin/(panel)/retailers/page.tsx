@@ -8,7 +8,7 @@ export default async function AdminRetailers({ searchParams }: { searchParams: P
   await requireStaff();
   const sp = await searchParams;
   const where: Prisma.RetailerWhereInput = {};
-  if (sp.q) where.name = { contains: sp.q };
+  if (sp.q) where.name = { contains: sp.q, mode: "insensitive" };
   if (sp.hidden) where.isActive = false;
   if (sp.noprogram) where.programs = { none: {} };
   const now = new Date();

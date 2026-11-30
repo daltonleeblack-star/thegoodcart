@@ -1,14 +1,14 @@
 # Deployment
 
-## 1. Database: switch to Postgres
-In `prisma/schema.prisma` set `provider = "postgresql"`, then set `DATABASE_URL` to your Postgres URL (Neon, Supabase, RDS, Railway…). Run:
+## 1. Database: Postgres
+The schema targets Postgres. Set `DATABASE_URL` to your database (Neon's pooled URL on Vercel; Supabase, RDS or Railway also work). Then run:
 
 ```bash
 npx prisma db push      # or prisma migrate deploy once you adopt migrations
 npm run db:seed         # reference data (+ demo data, removable from the admin)
 ```
 
-Search uses `contains`, which is case-sensitive on Postgres; for production add `mode: "insensitive"` in `src/lib/search.ts` or move to Postgres full-text search (planned in phase 6).
+Search uses case-insensitive `contains`. Postgres full-text search is planned for phase 6.
 
 ## 2. Environment
 | Variable | Required | Notes |
@@ -26,6 +26,7 @@ Search uses `contains`, which is case-sensitive on Postgres; for production add 
 ## 3. Hosting
 Any Node 20+ host works: `npm ci && npm run build && npm start`.
 
+- **Vercel:** `vercel.json` registers a daily cron (11:00 UTC) that calls `/api/cron`. Set `CRON_SECRET` in the project and Vercel sends it automatically. The Hobby plan only allows daily crons; on Pro, change the schedule to `*/15 * * * *`.
 - **Vercel / serverless:** schedule a cron (every 5–15 minutes) calling `GET /api/cron` with `Authorization: Bearer $CRON_SECRET`. Retailer logo uploads write to `public/uploads`, which is not persistent on serverless; use logo URLs there, or swap `saveLogo` in `src/app/admin/(panel)/retailers/actions.ts` for object storage (S3, R2, Vercel Blob).
 - **VM / container (Render, Fly, Railway):** run `npm start` and `npm run worker` as two processes. The worker runs due jobs every minute.
 

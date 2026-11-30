@@ -23,6 +23,7 @@ export async function CategoryForm({ c }: { c?: Category | null }) {
       <Area name="intro" label="Intro" value={c?.intro} rows={2} />
       <Area name="description" label="Long description" value={c?.description} rows={4} />
       <Text name="seasonalNote" label="Seasonal note" value={c?.seasonalNote} />
+      <div className="form-grid"><Text name="bannerUrl" label="Banner image URL" value={c?.bannerUrl} hint="Wide 8:3 photo shown under the heading, e.g. /images/site/category-fashion.webp. Subcategories inherit their parent's banner." /><Text name="bannerAlt" label="Banner alt text" value={c?.bannerAlt} /></div>
       <div className="form-grid"><Text name="seoTitle" label="SEO title" value={c?.seoTitle} /><Text name="seoDescription" label="SEO description" value={c?.seoDescription} /></div>
       <div className="checks"><Check name="isActive" label="Active" checked={c ? c.isActive : true} /><Check name="isFeatured" label="Featured" checked={c?.isFeatured} /></div>
       <button className="btn btn-primary">{c ? "Save category" : "Create category"}</button>

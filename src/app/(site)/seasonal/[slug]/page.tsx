@@ -1,3 +1,4 @@
+import { PageBanner } from "@/components/Picture";
 import type { Metadata } from "next";
 import { withSeo } from "@/lib/seo";
 import { notFound } from "next/navigation";
@@ -32,6 +33,7 @@ export default async function SeasonalPage({ params }: { params: Promise<Params>
         <span className="eyebrow">Seasonal savings</span>
         <h1>{e.name}</h1>
         {e.intro && <p className="lede mt-2">{e.intro}</p>}
+        <PageBanner src={e.bannerUrl} alt={e.bannerAlt} />
       </div></header>
       <section className="section-tight"><div className="container"><DealGrid deals={deals} source={`seasonal:${e.slug}`} empty="Offers for this event will appear here as retailers announce them." /></div></section>
       {guides.length > 0 && <section className="section-tight"><div className="container"><SectionHead title="Guides" /><div className="grid grid-3">{guides.map((a) => <ArticleCard key={a.id} a={a} />)}</div></div></section>}

@@ -17,13 +17,14 @@ export async function generateMetadata(): Promise<Metadata> { return withSeo({ a
 import { NewsletterBlock } from "@/components/NewsletterBlock";
 import { RetailerLogo } from "@/components/RetailerLogo";
 import { Icon } from "@/components/Icon";
+import { Picture } from "@/components/Picture";
 import { Tracker } from "@/components/Tracker";
 import { JsonLd } from "@/components/JsonLd";
 
 export const dynamic = "force-dynamic";
 
 function HeroArt({ imageUrl, alt }: { imageUrl: string; alt: string }) {
-  return imageUrl ? <img className="photo" src={imageUrl} alt={alt} /> : (
+  return imageUrl ? <Picture className="photo" src={imageUrl} alt={alt} loading="eager" width={1200} height={1500} /> : (
     <svg className="art-fallback" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="The Good Cart">
       <defs><radialGradient id="g" cx="70%" cy="25%" r="80%"><stop offset="0" stopColor="#2E4A3D" /><stop offset="1" stopColor="#1F3329" /></radialGradient></defs>
       <rect width="400" height="500" fill="url(#g)" />

@@ -9,7 +9,7 @@ export default async function AdminActivity({ searchParams }: { searchParams: Pr
   const page = Math.max(1, Number(sp.page) || 1);
   const where: Prisma.ActivityLogWhereInput = {};
   if (sp.actor === "system") where.actorType = "SYSTEM"; else if (sp.actor === "user") where.actorType = "USER";
-  if (sp.q) where.OR = [{ summary: { contains: sp.q } }, { action: { contains: sp.q } }];
+  if (sp.q) where.OR = [{ summary: { contains: sp.q, mode: "insensitive" } }, { action: { contains: sp.q, mode: "insensitive" } }];
   const rows = await db.activityLog.findMany({ where, orderBy: { createdAt: "desc" }, take: 100, skip: (page - 1) * 100, include: { actor: { select: { email: true } } } });
   const qs = (p: number) => `/admin/activity?${new URLSearchParams({ ...(sp.q ? { q: sp.q } : {}), ...(sp.actor ? { actor: sp.actor } : {}), page: String(p) })}`;
   return (

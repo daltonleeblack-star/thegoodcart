@@ -1,6 +1,6 @@
 # Architecture
 
-**Stack:** Next.js 15 (App Router, server components, server actions), TypeScript, Prisma (SQLite in development, Postgres in production), no client-side state library. Plain CSS design system in `src/app/globals.css` and `src/app/admin/admin.css`.
+**Stack:** Next.js 15 (App Router, server components, server actions), TypeScript, Prisma on Postgres (local, preview and production), no client-side state library. Plain CSS design system in `src/app/globals.css` and `src/app/admin/admin.css`.
 
 ```
 src/

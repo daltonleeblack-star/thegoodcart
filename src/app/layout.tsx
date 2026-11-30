@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: { default: "The Good Cart · Shop smarter. Find more. Save well.", template: "%s · The Good Cart" },
   description: "Discover the best promo codes, deals, discounts, and special offers from the retailers you love.",
   applicationName: "The Good Cart",
-  openGraph: { type: "website", siteName: "The Good Cart", images: [{ url: "/brand/og-default.png", width: 1200, height: 630, alt: "The Good Cart" }] },
+  openGraph: { type: "website", siteName: "The Good Cart", images: [{ url: "/brand/og-default.jpg", width: 1200, height: 630, alt: "The Good Cart: Shop smarter. Find more. Save well." }] },
   twitter: { card: "summary_large_image" },
   icons: { icon: "/icon.svg", apple: "/brand/apple-touch-icon.png" },
 };

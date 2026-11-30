@@ -328,3 +328,28 @@ export const AI_DRAFT = {
 
 > Editor note: confirm every retailer mention against live deals before publishing. Do not publish claims about specific prices that aren't backed by a current offer.`,
 };
+
+/**
+ * Licensed site photography (Adobe Stock, graded in Photoshop; see the
+ * site-visuals README). Applied only where no image has been set yet, so
+ * re-running the seed never overwrites an editor's choice.
+ */
+const IMG = (name: string) => `/images/site/${name}.webp`;
+export const VISUALS = {
+  categories: {
+    "fashion-clothing": [IMG("category-fashion"), "Friends comparing their purchases outside a clothing store"],
+    "grocery-food": [IMG("category-grocery"), "A young child helps a parent fill a basket in the produce aisle"],
+    "gifts-holidays": [IMG("seasonal-holiday"), "Shopping online on a laptop surrounded by pine branches, pinecones and a red star ornament"],
+  },
+  seasonal: {
+    "holiday-gifting": [IMG("seasonal-holiday"), "Shopping online on a laptop surrounded by pine branches, pinecones and a red star ornament"],
+    "black-friday": [IMG("seasonal-weekend-sales"), "A couple laughing together while window-shopping"],
+    "cyber-monday": [IMG("category-online-deals"), "Overhead view of someone shopping on a laptop with a coffee, beside a row of cart icons"],
+  },
+  articles: {
+    "holiday-shopping-guide-2026": [IMG("guide-holiday-shopping"), "Hands typing on a laptop at a wooden table decorated for the holidays"],
+    "how-to-save-money-shopping-online": [IMG("guide-save-online"), "A laptop, notebook and coffee on a desk, with shopping-cart icons across the table"],
+    "best-home-decor-deals-guide": [IMG("guide-window-shopping"), "A couple pausing to look at a shop window display"],
+    "best-deals-for-families-draft": [IMG("guide-grocery-budget"), "A child and parent choosing vegetables together at the grocery store"],
+  },
+} as const satisfies Record<string, Record<string, readonly [string, string]>>;

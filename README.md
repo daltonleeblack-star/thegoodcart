@@ -20,11 +20,13 @@ An automation-first affiliate shopping and savings marketplace. Shoppers browse 
 ```bash
 npm install
 cp .env.example .env         # then fill in AUTH_SECRET, APP_ENCRYPTION_KEY, CRON_SECRET (see below)
-npm run db:push              # create the SQLite dev database
+npm run db:push              # create tables in your local Postgres (DATABASE_URL)
 npm run db:seed              # categories, events, jobs and clearly labeled demo data
 npm run dev                  # http://localhost:3000, admin at /admin
 npm run worker               # in a second terminal: runs scheduled jobs
 ```
+
+You need a Postgres database for development: a local install (`createdb goodcart`), Docker (`docker run -e POSTGRES_PASSWORD=goodcart -p 5432:5432 postgres:16`) or a free Neon dev branch.
 
 Generate secrets with `openssl rand -base64 32`. The seed prints the owner login; set `ADMIN_EMAIL` / `ADMIN_PASSWORD` first to choose your own. `npm run create-admin` adds or resets a staff account.
 
