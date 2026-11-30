@@ -21,6 +21,10 @@ export const viewport: Viewport = { themeColor: "#1F3329", width: "device-width"
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${spectral.variable} ${grotesk.variable}`}>
+      <head>
+        {/* Impact partner site verification (exact tag Impact asked for, plus content= for standard parsers). */}
+        <meta name="impact-site-verification" {...{ value: "a0202db5-94a8-4cb6-a861-15b511c8a049" }} content="a0202db5-94a8-4cb6-a861-15b511c8a049" />
+      </head>
       <body>{children}</body>
     </html>
   );
