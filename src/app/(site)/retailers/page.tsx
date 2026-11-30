@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { withSeo } from "@/lib/seo";
+import { PageBanner } from "@/components/Picture";
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -43,6 +44,7 @@ export default async function RetailersPage({ searchParams }: { searchParams: Pr
         <span className="eyebrow">Retailer directory</span>
         <h1>Find your favorite stores</h1>
         <p className="lede mt-2">{retailers.length} retailers with codes, sales and offers, updated automatically as new promotions arrive.</p>
+        <PageBanner src="/images/site/category-small-business.webp" alt="A shop owner in an apron labels a parcel next to a laptop" />
         <form className="row mt-2" method="get" action="/retailers" role="search">
           <label htmlFor="rq" className="sr-only">Search retailers</label>
           <input id="rq" name="q" className="input" placeholder="Search retailers" defaultValue={sp.q} style={{ maxWidth: 320 }} />

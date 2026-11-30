@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Icon } from "./Icon";
 import { RetailerLogo } from "./RetailerLogo";
 import { ARTICLE_TYPES } from "@/lib/constants";
+import { Picture } from "./Picture";
 
 export function CategoryTile({ c }: { c: { slug: string; name: string; icon: string | null; color: string | null; _count?: { deals: number } } }) {
   return (
@@ -29,7 +30,7 @@ export function RetailerTile({ r }: { r: { slug: string; name: string; logoUrl: 
 }
 
 export function ArticleThumb({ title, imageUrl, alt }: { title: string; imageUrl?: string | null; alt?: string | null }) {
-  if (imageUrl) return <img src={imageUrl} alt={alt ?? ""} loading="lazy" />;
+  if (imageUrl) return <Picture src={imageUrl} alt={alt ?? ""} loading="lazy" />;
   // Branded editorial placeholder until a photo is added in the CMS.
   return (
     <svg viewBox="0 0 320 200" width="100%" height="100%" role="img" aria-label={title} preserveAspectRatio="xMidYMid slice">

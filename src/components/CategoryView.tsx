@@ -1,3 +1,4 @@
+import { PageBanner } from "./Picture";
 import Link from "next/link";
 import type { Category } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -42,6 +43,7 @@ export async function CategoryView({ cat }: { cat: Cat }) {
         <h1>{cat.name} deals & promo codes</h1>
         {cat.intro && <p className="lede mt-2">{cat.intro}</p>}
         {cat.children.length > 0 && <div className="chips mt-2">{cat.children.map((s) => <Link key={s.id} className="chip" href={`/categories/${cat.slug}/${s.slug}`}>{s.name}</Link>)}</div>}
+        <PageBanner src={cat.bannerUrl ?? cat.parent?.bannerUrl} alt={cat.bannerUrl ? cat.bannerAlt : cat.parent?.bannerAlt} />
       </div></header>
 
       {featuredRetailers.length > 0 && <section className="section-tight"><div className="container"><SectionHead title={`Featured ${cat.shortName ?? cat.name} retailers`} href="/retailers" /><div className="grid grid-4">{featuredRetailers.map((r) => <RetailerTile key={r.id} r={r} />)}</div></div></section>}

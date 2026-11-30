@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { withSeo } from "@/lib/seo";
+import { PageBanner } from "@/components/Picture";
 import { NEWSLETTERS } from "@/lib/constants";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { NewsletterForm } from "@/components/NewsletterForm";
@@ -16,6 +17,7 @@ export default function NewsletterPage() {
         <span className="eyebrow">Newsletter</span>
         <h1>Good finds, delivered</h1>
         <p className="lede mt-2">Pick what you&apos;d like to hear about. We send what&apos;s useful and nothing else. Unsubscribe in one click, anytime.</p>
+        <PageBanner wide src="/images/site/newsletter-weekly-feature.webp" alt="This week's good finds from The Weekly Cart" />
       </div></header>
       <section className="section-tight"><div className="container with-aside">
         <div className="grid grid-2">

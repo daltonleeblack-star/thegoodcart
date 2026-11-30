@@ -101,8 +101,8 @@ export function emailTemplate(p: { title: string; preheader: string; intro: stri
 <span style="display:none!important;opacity:0;color:transparent;height:0;width:0;overflow:hidden;">${esc(p.preheader)}</span>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${P};"><tr><td align="center" style="padding:24px 12px;">
   <table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;background:#F6F2EA;border-radius:14px;overflow:hidden;">
-    <tr><td style="background:${F};padding:28px 32px;" class="px">
-      <img src="${siteUrl("/brand/newsletter-logo.png")}" width="220" alt="The Good Cart" style="display:block;border:0;width:220px;height:auto;">
+    <tr><td style="background:${F};padding:0;line-height:0;">
+      <img src="${siteUrl("/brand/newsletter-header.jpg")}" width="600" alt="The Good Cart: The Weekly Cart newsletter" style="display:block;border:0;width:100%;max-width:600px;height:auto;color:${P};font:500 22px/1.3 ${serif};">
     </td></tr>
     <tr><td style="padding:32px 32px 8px 32px;" class="px">
       <p style="margin:0 0 8px 0;font:600 12px/1 ${sans};letter-spacing:.12em;text-transform:uppercase;color:${B};">${esc(p.title)}</p>

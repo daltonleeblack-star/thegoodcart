@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { withSeo } from "@/lib/seo";
+import { PageBanner } from "@/components/Picture";
 import { DealListing } from "@/components/DealListing";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Tracker } from "@/components/Tracker";
@@ -17,6 +18,7 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
         <span className="eyebrow">Shop all deals</span>
         <h1>Every good deal, in one place</h1>
         <p className="lede mt-2">Promo codes, sales and special offers from across the web. Expired offers come down automatically, so what you see is live.</p>
+        <PageBanner src="/images/site/category-online-deals.webp" alt="Overhead view of someone shopping on a laptop with a coffee, beside a row of cart icons" />
       </div></header>
       <section className="section-tight"><div className="container"><DealListing basePath="/deals" searchParams={sp} source="deals" /></div></section>
       <section className="section-tight"><div className="container"><NewsletterBlock source="deals-page" /></div></section>

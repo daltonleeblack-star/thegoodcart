@@ -26,6 +26,7 @@ Search uses `contains`, which is case-sensitive on Postgres; for production add 
 ## 3. Hosting
 Any Node 20+ host works: `npm ci && npm run build && npm start`.
 
+- **Vercel:** `vercel.json` registers a daily cron (11:00 UTC) that calls `/api/cron`. Set `CRON_SECRET` in the project and Vercel sends it automatically. The Hobby plan only allows daily crons; on Pro, change the schedule to `*/15 * * * *`.
 - **Vercel / serverless:** schedule a cron (every 5–15 minutes) calling `GET /api/cron` with `Authorization: Bearer $CRON_SECRET`. Retailer logo uploads write to `public/uploads`, which is not persistent on serverless; use logo URLs there, or swap `saveLogo` in `src/app/admin/(panel)/retailers/actions.ts` for object storage (S3, R2, Vercel Blob).
 - **VM / container (Render, Fly, Railway):** run `npm start` and `npm run worker` as two processes. The worker runs due jobs every minute.
 

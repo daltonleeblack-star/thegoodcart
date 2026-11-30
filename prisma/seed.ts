@@ -10,7 +10,7 @@ import { CONNECTORS } from "@/lib/affiliate/registry";
 import { SECTION_DEFAULTS } from "@/lib/homepage";
 import { syncJobRegistry } from "@/lib/automation/engine";
 import { slugify } from "@/lib/utils";
-import { ARTICLES, AI_DRAFT, CATEGORIES, DEMO_DEALS, RETAILERS, SEASONAL } from "./seed-data";
+import { ARTICLES, AI_DRAFT, CATEGORIES, DEMO_DEALS, RETAILERS, SEASONAL, VISUALS } from "./seed-data";
 
 const day = 86_400_000;
 
@@ -74,13 +74,15 @@ async function main() {
     const createdAt = new Date(now.getTime() - (f.createdDaysAgo ?? 3 + (i % 9)) * day);
     const fullCode = code ? `DEMO-${code}` : null;
     const fp = fingerprint(r.id, { code: fullCode, title, endsAt });
-    if (await db.deal.findUnique({ where: { fingerprint: fp } })) continue;
+    const demoSlug = `${slugify(`${r.name} ${title}`)}-demo`;
+    // Demo end dates are relative to "now", so the fingerprint changes between runs; the slug keeps re-seeding idempotent.
+    if (await db.deal.findFirst({ where: { OR: [{ fingerprint: fp }, { slug: demoSlug }] } })) continue;
     const primaryCat = r.categories.find((c) => c.isPrimary)?.categoryId ?? null;
     const flags = checkQuality({ title, code: fullCode, discountPercent: pct, discountAmount: amt, startsAt: null, endsAt, trackingUrl: null, originalUrl: r.websiteUrl });
     const base = { discountPercent: pct, discountAmount: amt, freeShipping: !!f.free || type === "FREE_SHIPPING", verificationStatus: "UNVERIFIED", isExclusive: !!f.excl, clickCount: 0, copyCount: 0, workedYes: 0, workedNo: 0, expiredReports: 0, createdAt, endsAt };
     await db.deal.create({
       data: {
-        slug: `${slugify(`${r.name} ${title}`)}-demo`, retailerId: r.id, categoryId: primaryCat, title,
+        slug: demoSlug, retailerId: r.id, categoryId: primaryCat, title,
         description: `Demo offer for previewing The Good Cart. ${f.text ?? ""}`.trim(), offerType: type, code: fullCode, isAutomatic: type === "AUTOMATIC",
         freeShipping: base.freeShipping, discountPercent: pct, discountAmount: amt, discountText: f.text ?? null, terms: f.terms ?? "Demo data. Not a real offer.",
         endsAt, status: "PUBLISHED", verificationStatus: "UNVERIFIED", originalUrl: r.websiteUrl, source: "DEMO", sourceDetail: "Seed demo data",
@@ -102,6 +104,11 @@ async function main() {
   await db.article.upsert({ where: { slug: AI_DRAFT.slug }, update: {}, create: { ...AI_DRAFT, category: undefined, categoryId: cats[AI_DRAFT.category]?.id, status: "IN_REVIEW", aiGenerated: true, isDemo: true } });
   const homeGuide = await db.article.findUnique({ where: { slug: "best-home-decor-deals-guide" } });
   if (homeGuide) for (const s of ["wayfair", "pottery-barn", "crate-and-barrel"]) await db.articleRetailer.upsert({ where: { articleId_retailerId: { articleId: homeGuide.id, retailerId: retailers[s].id } }, update: {}, create: { articleId: homeGuide.id, retailerId: retailers[s].id } });
+
+  // Site photography: fill empty image slots only
+  for (const [slug, [url, alt]] of Object.entries(VISUALS.categories)) await db.category.updateMany({ where: { slug, bannerUrl: null }, data: { bannerUrl: url, bannerAlt: alt } });
+  for (const [slug, [url, alt]] of Object.entries(VISUALS.seasonal)) await db.seasonalEvent.updateMany({ where: { slug, bannerUrl: null }, data: { bannerUrl: url, bannerAlt: alt } });
+  for (const [slug, [url, alt]] of Object.entries(VISUALS.articles)) await db.article.updateMany({ where: { slug, heroImageUrl: null }, data: { heroImageUrl: url, heroImageAlt: alt } });
 
   await db.setting.upsert({ where: { key: "newsletter.allowScheduling" }, update: {}, create: { key: "newsletter.allowScheduling", value: "false" } });
   console.log(`Seeded ${Object.keys(cats).length} categories, ${Object.keys(retailers).length} demo retailers, ${created} new demo deals.`);

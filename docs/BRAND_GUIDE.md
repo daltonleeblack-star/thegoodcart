@@ -20,7 +20,7 @@ The mark is a fine-line shopping cart carrying a ring, with a brass dot at its c
 | `favicon.svg`, `app-icon.svg/png`, `apple-touch-icon.png` | Browser and device icons (heavier stroke for small sizes). |
 | `social-avatar.svg/png` | Social profile images (circle-safe). |
 | `newsletter-logo.svg/png` | Email header on Deep Forest. |
-| `og-default.png` | Default link-share image (1200×630). |
+| `og-default.jpg` | Default link-share image (1200×630), graded lifestyle photo with logo and tagline. |
 
 **Clear space:** keep space equal to the cart's ring diameter on all sides.
 **Minimum size:** horizontal logo 120 px / 30 mm wide; mark alone 20 px / 6 mm.

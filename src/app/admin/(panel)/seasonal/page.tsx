@@ -14,6 +14,7 @@ export default async function AdminSeasonal({ searchParams }: { searchParams: Pr
       {e && <input type="hidden" name="id" value={e.id} />}
       <div className="form-grid"><Text name="name" label="Name" required value={e?.name} /><Text name="slug" label="Slug" value={e?.slug} /><Text name="startsAt" label="Starts" type="date" value={day(e?.startsAt ?? null)} /><Text name="endsAt" label="Ends" type="date" value={day(e?.endsAt ?? null)} /></div>
       <Area name="intro" label="Intro" value={e?.intro} rows={2} />
+      <div className="form-grid"><Text name="bannerUrl" label="Banner image URL" value={e?.bannerUrl} hint="Wide 8:3 photo, e.g. /images/site/seasonal-holiday.webp" /><Text name="bannerAlt" label="Banner alt text" value={e?.bannerAlt} /></div>
       <div className="form-grid"><Text name="seoTitle" label="SEO title" value={e?.seoTitle} /><Text name="seoDescription" label="SEO description" value={e?.seoDescription} /></div>
       <div className="row"><Check name="isActive" label="Active" checked={e ? e.isActive : true} /><button className="btn btn-outline btn-sm">{e ? "Save" : "Add event"}</button></div>
     </form>

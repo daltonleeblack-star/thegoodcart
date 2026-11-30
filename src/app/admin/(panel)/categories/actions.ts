@@ -21,7 +21,7 @@ export async function saveCategory(fd: FormData) {
   const data = {
     name, slug, parentId, shortName: str(fd, "shortName"), intro: str(fd, "intro"), description: str(fd, "description"), icon: str(fd, "icon"), color: str(fd, "color"),
     keywords: str(fd, "keywords"), interestTag: str(fd, "interestTag"), sortOrder: num(fd, "sortOrder") ?? 0, isActive: bool(fd, "isActive"), isFeatured: bool(fd, "isFeatured"),
-    seoTitle: str(fd, "seoTitle"), seoDescription: str(fd, "seoDescription"), seasonalNote: str(fd, "seasonalNote"),
+    seoTitle: str(fd, "seoTitle"), seoDescription: str(fd, "seoDescription"), seasonalNote: str(fd, "seasonalNote"), bannerUrl: str(fd, "bannerUrl"), bannerAlt: str(fd, "bannerAlt"),
   };
   const c = id ? await db.category.update({ where: { id }, data }) : await db.category.create({ data });
   clearCategoryCache();
@@ -36,7 +36,7 @@ export async function saveSeasonal(fd: FormData) {
   const name = str(fd, "name");
   if (!name) fail("/admin/seasonal", "Name is required.");
   const d = (k: string, end = false) => { const v = str(fd, k); return v ? new Date(`${v}T${end ? "23:59:59" : "00:00:00"}Z`) : null; };
-  const data = { name, slug: slugify(str(fd, "slug") ?? name), intro: str(fd, "intro"), startsAt: d("startsAt"), endsAt: d("endsAt", true), isActive: bool(fd, "isActive"), seoTitle: str(fd, "seoTitle"), seoDescription: str(fd, "seoDescription") };
+  const data = { name, slug: slugify(str(fd, "slug") ?? name), intro: str(fd, "intro"), startsAt: d("startsAt"), endsAt: d("endsAt", true), isActive: bool(fd, "isActive"), seoTitle: str(fd, "seoTitle"), seoDescription: str(fd, "seoDescription"), bannerUrl: str(fd, "bannerUrl"), bannerAlt: str(fd, "bannerAlt") };
   try {
     if (id) await db.seasonalEvent.update({ where: { id }, data }); else await db.seasonalEvent.create({ data });
   } catch { fail("/admin/seasonal", `The slug “${data.slug}” is taken.`); }

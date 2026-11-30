@@ -1,8 +1,8 @@
 import { db } from "./db";
 
 export const SETTING_DEFAULTS = {
-  "site.heroImageUrl": "",
-  "site.heroImageAlt": "A shopper unpacking a paper bag of good finds at home",
+  "site.heroImageUrl": "/images/site/hero-home-friends.webp",
+  "site.heroImageAlt": "Three friends laughing as they look into their shopping bags on a sunny street",
   "site.announcement": "",
   "newsletter.allowScheduling": "false", // explicit owner authorization required before anything can be scheduled to send
   "sponsored.maxPerSection": "1",

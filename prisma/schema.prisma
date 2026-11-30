@@ -61,6 +61,8 @@ model Category {
   seoTitle       String?
   seoDescription String?
   seasonalNote   String?
+  bannerUrl      String? // wide 8:3 banner shown under the page heading
+  bannerAlt      String?
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
   deals          Deal[]
@@ -241,6 +243,8 @@ model SeasonalEvent {
   startsAt       DateTime?
   endsAt         DateTime?
   isActive       Boolean   @default(true)
+  bannerUrl      String?
+  bannerAlt      String?
   seoTitle       String?
   seoDescription String?
   createdAt      DateTime  @default(now())
