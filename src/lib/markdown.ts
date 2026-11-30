@@ -1,4 +1,4 @@
-// Small, safe markdown subset for CMS content: ## headings, paragraphs, - / 1. lists, > quotes, **bold**, *italic*, [links](/path).
+// Small, safe markdown subset for CMS content: ## headings, paragraphs, - / 1. lists, > quotes, **bold**, *italic*, [links](/path, https://, mailto:).
 // All input is escaped first, so editors (and AI drafts) can't inject HTML.
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -6,7 +6,7 @@ function inline(s: string) {
   return esc(s)
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/(^|[^*])\*(?!\s)(.+?)\*/g, "$1<em>$2</em>")
-    .replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)\s]*)\)/g, (_m, text, href) => {
+    .replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/|mailto:)[^)\s]*)\)/g, (_m, text, href) => {
       const external = href.startsWith("http");
       return `<a href="${href}"${external ? ' rel="nofollow noopener" target="_blank"' : ""}>${text}</a>`;
     });

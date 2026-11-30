@@ -1,6 +1,7 @@
 // Plain-language legal pages. Templates written for The Good Cart's actual data practices;
 // have them reviewed by counsel before launch (see docs/LAUNCH_CHECKLIST.md).
-export const UPDATED = "November 28, 2026";
+export const UPDATED = "November 30, 2026";
+export const CONTACT_EMAIL = "hello@shopgoodcart.com";
 
 export const LEGAL: Record<string, { title: string; description: string; eyebrow: string; body: string }> = {
   about: {
@@ -17,13 +18,17 @@ export const LEGAL: Record<string, { title: string; description: string; eyebrow
 - **Paid is labeled.** If a retailer ever pays for a placement, it says *Sponsored*. Always.
 - **No account required.** Browse, copy codes and save favorites freely.
 
+## Who's behind it
+
+The Good Cart is run by Dalton Black in Kansas, as part of Wildwood Consulting. Dalton picks the deals, writes the guides and reads the inbox, so if something on the site is wrong or could be better, you'll be telling a real person.
+
 ## How The Good Cart is funded
 
 We're supported by affiliate commissions. When you click through to a retailer and make a purchase, the retailer may pay us a small commission. Your price is the same either way. Read our [affiliate disclosure](/affiliate-disclosure) for details.
 
 ## Get in touch
 
-Have a question, a correction, or a deal we should know about? [Contact us](/contact) or [submit a deal](/submit-a-deal).`,
+Have a question, a correction, or a deal we should know about? Email us at [hello@shopgoodcart.com](mailto:hello@shopgoodcart.com), use our [contact form](/contact), or [submit a deal](/submit-a-deal). Retailers and affiliate partners can reach us at the same address.`,
   },
   "affiliate-disclosure": {
     eyebrow: "Transparency",
@@ -37,7 +42,7 @@ When you select **Get deal**, you leave The Good Cart and go to the retailer's w
 
 ## The networks we work with
 
-We may participate in programs run by networks including Impact, CJ Affiliate, Awin, Rakuten Advertising and ShareASale, as well as direct programs with individual retailers. **As an Amazon Associate, The Good Cart earns from qualifying purchases.**
+We may participate in programs run by networks including Impact, CJ Affiliate, Awin (which now includes former ShareASale programs) and Rakuten Advertising, as well as direct programs with individual retailers. **As an Amazon Associate, The Good Cart earns from qualifying purchases.**
 
 ## How we keep it honest
 
@@ -46,7 +51,7 @@ We may participate in programs run by networks including Impact, CJ Affiliate, A
 - Paid placements, if any, are clearly labeled **Sponsored**, and they're limited so they never crowd out the best offers.
 - Some offers are labeled **Exclusive** only when a retailer or network has made them available specifically for our audience.
 
-This disclosure follows the U.S. Federal Trade Commission's Guides Concerning the Use of Endorsements and Testimonials in Advertising. Questions? [Contact us](/contact).`,
+This disclosure follows the U.S. Federal Trade Commission's Guides Concerning the Use of Endorsements and Testimonials in Advertising. Questions? Email [hello@shopgoodcart.com](mailto:hello@shopgoodcart.com) or [contact us](/contact).`,
   },
   privacy: {
     eyebrow: "Privacy",
@@ -76,7 +81,7 @@ To send the emails you asked for, to show and rank deals, to verify offers using
 
 - Unsubscribe from any email with the link at the bottom of it. We honor unsubscribes and suppression lists, and we won't re-add you without your consent.
 - Change cookie choices on our [cookie policy](/cookies) page.
-- Ask us to access, correct or delete your information via our [contact page](/contact). Depending on where you live (for example California or the EU/UK), you may have additional rights, and we'll honor them.
+- Ask us to access, correct or delete your information by emailing [hello@shopgoodcart.com](mailto:hello@shopgoodcart.com) or through our [contact page](/contact). Depending on where you live (for example California or the EU/UK), you may have additional rights, and we'll honor them.
 
 ## Retention
 
@@ -88,7 +93,11 @@ The Good Cart is not directed to children under 13, and we don't knowingly colle
 
 ## Changes
 
-We'll post updates here and change the date below.`,
+We'll post updates here and change the date below.
+
+## Contact
+
+Questions about this policy or your information? Email [hello@shopgoodcart.com](mailto:hello@shopgoodcart.com).`,
   },
   terms: {
     eyebrow: "Terms",
@@ -126,7 +135,7 @@ The site is provided "as is." To the extent permitted by law, The Good Cart isn'
 
 ## Contact
 
-Questions about these terms? [Contact us](/contact).`,
+Questions about these terms? Email [hello@shopgoodcart.com](mailto:hello@shopgoodcart.com) or [contact us](/contact).`,
   },
   cookies: {
     eyebrow: "Cookies",

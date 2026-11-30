@@ -3,7 +3,7 @@ import { withSeo } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PostForm } from "@/components/PostForm";
 
-export async function generateMetadata(): Promise<Metadata> { return withSeo({ title: "Contact", description: "Get in touch with The Good Cart team: questions, partnerships, corrections and privacy requests.", alternates: { canonical: "/contact" } }); }
+export async function generateMetadata(): Promise<Metadata> { return withSeo({ title: "Contact", description: "Get in touch with The Good Cart team at hello@shopgoodcart.com: questions, partnerships, corrections and privacy requests.", alternates: { canonical: "/contact" } }); }
 
 export default function ContactPage() {
   return (
@@ -12,7 +12,7 @@ export default function ContactPage() {
         <Breadcrumbs items={[{ name: "Contact", href: "/contact" }]} />
         <span className="eyebrow">Contact</span>
         <h1>Say hello</h1>
-        <p className="lede mt-2">Questions, corrections, retailer partnerships or privacy requests. A real person reads every message.</p>
+        <p className="lede mt-2">Questions, corrections, retailer partnerships or privacy requests. A real person reads every message. Prefer email? Write to <a href="mailto:hello@shopgoodcart.com">hello@shopgoodcart.com</a>.</p>
       </div></header>
       <section className="section-tight"><div className="container" style={{ maxWidth: 820 }}>
         <div className="surface" style={{ padding: 24 }}>
