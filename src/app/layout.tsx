@@ -24,6 +24,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Impact partner site verification (exact tag Impact asked for, plus content= for standard parsers). */}
         <meta name="impact-site-verification" {...{ value: "a0202db5-94a8-4cb6-a861-15b511c8a049" }} content="a0202db5-94a8-4cb6-a861-15b511c8a049" />
+        {/* Pinterest website claim for The Good Cart Pinterest account. */}
+        <meta name="p:domain_verify" content="54c0fadc3d259226e15bb44d8e75d78f" />
       </head>
       <body>{children}</body>
     </html>
