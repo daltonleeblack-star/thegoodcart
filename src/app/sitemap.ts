@@ -16,7 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     db.seasonalEvent.findMany({ where: { isActive: true }, select: { slug: true, updatedAt: true } }),
     db.deal.findMany({ where: { AND: [activeDealWhere(now), { isDemo: false }, { OR: [{ verificationStatus: "VERIFIED" }, { isExclusive: true }, { description: { not: null } }] }] }, select: { slug: true, updatedAt: true }, take: 2000 }),
   ]);
-  const staticPaths = ["/", "/deals", "/categories", "/retailers", "/trending", "/guides", "/seasonal", "/newsletter", "/free/last-minute-gifts", "/about", "/affiliate-disclosure", "/privacy", "/terms", "/cookies", "/contact", "/submit-a-deal"];
+  const staticPaths = ["/", "/deals", "/categories", "/retailers", "/trending", "/guides", "/seasonal", "/newsletter", "/free/last-minute-gifts", "/gift-ideas", "/about", "/affiliate-disclosure", "/privacy", "/terms", "/cookies", "/contact", "/submit-a-deal"];
   return [
     ...staticPaths.map((p) => ({ url: siteUrl(p), changeFrequency: "daily" as const, priority: p === "/" ? 1 : 0.7 })),
     ...Object.keys(DEAL_CLASSIFICATIONS).map((k) => ({ url: siteUrl(`/deals/${k}`), changeFrequency: "daily" as const, priority: 0.6 })),
