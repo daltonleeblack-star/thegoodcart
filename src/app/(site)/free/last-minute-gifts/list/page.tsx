@@ -19,7 +19,20 @@ export default async function GiftListPage() {
   const deals = await getDeals({
     where: {
       isDemo: false,
-      OR: [{ productSalePrice: { lte: max, gt: 0 } }, { productPrice: { lte: max, gt: 0 }, productSalePrice: null }],
+      OR: [
+        // A product deal whose price is $50 or less.
+        { productSalePrice: { lte: max, gt: 0 } },
+        { productPrice: { lte: max, gt: 0 }, productSalePrice: null },
+        // A store-wide holiday gift deal you can use without spending more than $50.
+        // Amazon is left out: its gift picks carry no price, so we can't say they fit.
+        {
+          seasonalTag: "holiday-gifting",
+          productPrice: null,
+          productSalePrice: null,
+          OR: [{ minimumPurchase: null }, { minimumPurchase: { lte: max } }],
+          NOT: { retailer: { slug: "amazon" } },
+        },
+      ],
     },
     take: 60,
   });
@@ -36,7 +49,7 @@ export default async function GiftListPage() {
         <Breadcrumbs items={[{ name: LEAD_MAGNET.title, href: LEAD_MAGNET.href }, { name: "The list", href: LEAD_MAGNET.listHref }]} />
         <span className="eyebrow">Your free gift list</span>
         <h1>{LEAD_MAGNET.title}</h1>
-        <p className="lede mt-2">Gift deals at ${max} or less, grouped by category. This page updates as new deals come in, so bookmark it and check back.</p>
+        <p className="lede mt-2">Gift deals at ${max} or less, plus store-wide gift sales you can use without spending more than ${max}, grouped by category. This page updates as new deals come in, so bookmark it and check back.</p>
         <p className="small muted mt-1">I may earn a commission when you buy through these links. It never changes your price.</p>
       </div></header>
 
