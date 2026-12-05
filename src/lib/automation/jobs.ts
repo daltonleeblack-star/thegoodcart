@@ -9,6 +9,7 @@ import { isUnsubscribedError, listUnsubscribedSince, mlIsConnected, upsertSubscr
 import { prepareCampaign, type NewsletterType } from "@/lib/email/newsletter";
 import { importPromotions } from "./pipeline";
 import { checkQuality } from "./quality";
+import { classifyLinkCheck, clearLinkBrokenFlag } from "./link-status";
 
 export type JobContext = { log: (line: string) => void; config: Record<string, unknown>; triggeredBy: string };
 export type JobResult = { status?: "SUCCESS" | "PARTIAL" | "SKIPPED"; stats?: Record<string, unknown> };
@@ -120,9 +121,10 @@ export const JOBS: JobDef[] = [
           statusCode = res.status; finalHost = hostOf(res.url);
           await res.body?.cancel();
         } catch (e) { error = e instanceof Error ? e.message : String(e); }
-        // Many retailers block automated requests (401/403/405/429); that's inconclusive, not broken.
-        const isBroken = !!error || statusCode === 404 || statusCode === 410 || (statusCode ?? 0) >= 500;
-        const isInconclusive = !isBroken && [401, 403, 405, 429].includes(statusCode ?? 0);
+        // Many retailers block automated requests (401/403/405/429, and Amazon's 503); that's inconclusive, not broken.
+        const status = classifyLinkCheck(statusCode, error);
+        const isBroken = status === "broken";
+        const isInconclusive = status === "inconclusive";
         await db.linkCheck.create({ data: { dealId: d.id, url: dest.url, ok: !isBroken, statusCode, finalHost, error, durationMs: Date.now() - started } });
         if (isBroken) {
           broken++;
@@ -135,6 +137,11 @@ export const JOBS: JobDef[] = [
         } else {
           if (isInconclusive) inconclusive++; else ok++;
           await resolveAlertByKey(`link:${d.id}`);
+          // A link that works again (or is only bot-blocked) shouldn't stay flagged as broken.
+          const current = parseJson<string[]>(d.flags, []);
+          if (current.includes("link-broken")) {
+            await db.deal.update({ where: { id: d.id }, data: { flags: JSON.stringify(clearLinkBrokenFlag(current)) } });
+          }
         }
       }
       log(`Checked ${Math.min(batch, deals.length)} links: ${ok} ok, ${inconclusive} inconclusive (bot-blocked), ${broken} failed.`);
