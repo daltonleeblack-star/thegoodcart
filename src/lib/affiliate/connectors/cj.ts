@@ -1,4 +1,7 @@
-import { fetchWithRetry } from "@/lib/http";
+import { fetchWithRetry, HttpError } from "@/lib/http";
+
+/** CJ's 400 response when the publisher hasn't been approved by any advertiser yet. */
+export const isNoJoinedAdvertisers = (e: unknown) => e instanceof HttpError && e.status === 400 && /No Joined Advertisers/i.test(e.body ?? e.message);
 import { dateWindows, num, parseDate, xmlAttr, xmlItems } from "../parse";
 import { requireCreds, toCents, type Connector, type ConnectorContext, type NormalizedCommission } from "../types";
 
@@ -54,7 +57,14 @@ export const cj: Connector = {
     for (const type of ["coupon", "sale/discount", "free shipping"]) {
       for (let page = 1; page <= 10; page++) {
         const url = `https://link-search.api.cj.com/v2/link-search?website-id=${ctx.credentials.websiteId}&advertiser-ids=joined&promotion-type=${encodeURIComponent(type)}&records-per-page=100&page-number=${page}`;
-        const res = await fetchWithRetry(url, { headers: auth(ctx) }, { label: "CJ link search" });
+        let res: Response;
+        try {
+          res = await fetchWithRetry(url, { headers: auth(ctx) }, { label: "CJ link search" });
+        } catch (e) {
+          // Before any advertiser approves you, CJ answers with a 400 "No Joined Advertisers". That's an empty feed, not a broken connection.
+          if (isNoJoinedAdvertisers(e)) { ctx.log("CJ: no joined advertisers yet, so there are no promotions to import."); return []; }
+          throw e;
+        }
         const links = xmlItems(await res.text(), "link");
         out.push(...links.map((l) => ({
           externalId: l["link-id"],

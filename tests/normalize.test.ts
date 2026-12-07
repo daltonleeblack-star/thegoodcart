@@ -46,3 +46,11 @@ test("dateWindows splits a 45-day range into windows of 30 days or less", async 
   for (const [a, b] of w) assert.ok(b.getTime() - a.getTime() <= 30 * 86_400_000);
   assert.deepEqual(dateWindows(to, to, 30), []);
 });
+
+test("CJ 'No Joined Advertisers' is recognized as an empty feed", async () => {
+  const { isNoJoinedAdvertisers } = await import("../src/lib/affiliate/connectors/cj");
+  const { HttpError } = await import("../src/lib/http");
+  assert.equal(isNoJoinedAdvertisers(new HttpError(400, "CJ link search failed with 400", "<cj-api><error-message>No Joined Advertisers</error-message></cj-api>")), true);
+  assert.equal(isNoJoinedAdvertisers(new HttpError(401, "unauthorized", "Not Authorized")), false);
+  assert.equal(isNoJoinedAdvertisers(new Error("network")), false);
+});
