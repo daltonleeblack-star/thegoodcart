@@ -1,5 +1,5 @@
 import { fetchWithRetry } from "@/lib/http";
-import { num, parseDate, xmlAttr, xmlItems } from "../parse";
+import { dateWindows, num, parseDate, xmlAttr, xmlItems } from "../parse";
 import { requireCreds, toCents, type Connector, type ConnectorContext, type NormalizedCommission } from "../types";
 
 // CJ Affiliate — Link Search API v2 (XML), Advertiser Lookup v2 (XML), Commission Detail (GraphQL).
@@ -80,19 +80,24 @@ export const cj: Connector = {
   },
   async fetchCommissions(ctx, since) {
     requireCreds(ctx, ["personalAccessToken", "companyId"]);
-    const query = `{ publisherCommissions(forPublishers: ["${ctx.credentials.companyId}"], sincePostingDate: "${since.toISOString()}", beforePostingDate: "${new Date().toISOString()}") { records { commissionId actionStatus postingDate eventDate advertiserId pubCommissionAmountUsd saleAmountUsd shopperId } } }`;
-    const res = await fetchWithRetry("https://commissions.api.cj.com/query", { method: "POST", headers: { ...auth(ctx), "Content-Type": "application/json" }, body: JSON.stringify({ query }) }, { label: "CJ commissions" });
-    const json = (await res.json()) as { data?: { publisherCommissions?: { records?: Record<string, string>[] } } };
-    return (json.data?.publisherCommissions?.records ?? []).map((r) => ({
-      externalId: r.commissionId,
-      advertiserId: r.advertiserId,
-      orderDate: parseDate(r.eventDate) ?? parseDate(r.postingDate) ?? new Date(),
-      saleAmountCents: toCents(num(r.saleAmountUsd)),
-      commissionCents: toCents(num(r.pubCommissionAmountUsd)) ?? 0,
-      currency: "USD",
-      status: STATUS[r.actionStatus] ?? "PENDING",
-      clickRef: r.shopperId || null,
-      raw: r,
-    }));
+    // CJ rejects date ranges over 31 days, so query in 30-day windows.
+    const out = [];
+    for (const [start, end] of dateWindows(since, new Date(), 30)) {
+      const query = `{ publisherCommissions(forPublishers: ["${ctx.credentials.companyId}"], sincePostingDate: "${start.toISOString()}", beforePostingDate: "${end.toISOString()}") { records { commissionId actionStatus postingDate eventDate advertiserId pubCommissionAmountUsd saleAmountUsd shopperId } } }`;
+      const res = await fetchWithRetry("https://commissions.api.cj.com/query", { method: "POST", headers: { ...auth(ctx), "Content-Type": "application/json" }, body: JSON.stringify({ query }) }, { label: "CJ commissions" });
+      const json = (await res.json()) as { data?: { publisherCommissions?: { records?: Record<string, string>[] } } };
+      out.push(...(json.data?.publisherCommissions?.records ?? []).map((r) => ({
+        externalId: r.commissionId,
+        advertiserId: r.advertiserId,
+        orderDate: parseDate(r.eventDate) ?? parseDate(r.postingDate) ?? new Date(),
+        saleAmountCents: toCents(num(r.saleAmountUsd)),
+        commissionCents: toCents(num(r.pubCommissionAmountUsd)) ?? 0,
+        currency: "USD",
+        status: STATUS[r.actionStatus] ?? "PENDING",
+        clickRef: r.shopperId || null,
+        raw: r,
+      })));
+    }
+    return out;
   },
 };

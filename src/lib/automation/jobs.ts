@@ -201,10 +201,21 @@ export const JOBS: JobDef[] = [
     async run({ log }) {
       const integrations = (await enabledAffiliateIntegrations()).filter((i) => CONNECTORS[i.key]?.fetchCommissions);
       if (!integrations.length) { log("No connected networks with commission reporting."); return { status: "SKIPPED" }; }
-      let upserted = 0;
+      let upserted = 0, failures = 0;
       for (const integ of integrations) {
         const since = new Date(Date.now() - 45 * 86_400_000);
-        const rows = await CONNECTORS[integ.key].fetchCommissions!(await connectorContext(integ.key, log), since);
+        let rows;
+        try {
+          rows = await CONNECTORS[integ.key].fetchCommissions!(await connectorContext(integ.key, log), since);
+          await resolveAlertByKey(`commission-failed:${integ.key}`);
+        } catch (e) {
+          // One network failing shouldn't stop the others from importing.
+          failures++;
+          const msg = e instanceof Error ? e.message : String(e);
+          log(`${integ.name}: FAILED ${msg}`);
+          await raiseAlert({ severity: "WARNING", type: "IMPORT_FAILED", message: `${integ.name} commission import failed: ${msg}`, entityType: "Integration", entityId: integ.id, dedupeKey: `commission-failed:${integ.key}` });
+          continue;
+        }
         for (const r of rows) {
           const program = r.advertiserId ? await db.affiliateProgram.findUnique({ where: { integrationId_advertiserId: { integrationId: integ.id, advertiserId: r.advertiserId } } }) : null;
           const click = r.clickRef ? await db.click.findUnique({ where: { id: r.clickRef }, select: { id: true, dealId: true } }) : null;
@@ -217,7 +228,8 @@ export const JOBS: JobDef[] = [
         }
         log(`${integ.name}: ${rows.length} transactions.`);
       }
-      return { stats: { upserted } };
+      if (failures === integrations.length) throw new Error("All commission imports failed");
+      return { status: failures ? "PARTIAL" : "SUCCESS", stats: { upserted, failures } };
     },
   },
 ];
