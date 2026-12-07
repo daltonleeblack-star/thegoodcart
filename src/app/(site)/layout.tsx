@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { AffiliatePartnerScript } from "@/components/AffiliatePartnerScript";
 import { CookieConsent } from "@/components/CookieConsent";
 import { SignupPrompts } from "@/components/SignupPrompts";
 import { leadMagnetActive } from "@/lib/leadMagnet";
@@ -33,6 +34,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <main id="main">{children}</main>
       <Footer categories={categories} />
       <CookieConsent />
+      <AffiliatePartnerScript />
       <SignupPrompts leadActive={leadMagnetActive()} />
     </>
   );
