@@ -65,3 +65,15 @@ export const num = (v: unknown): number | null => {
   const n = Number(String(v).replace(/[^0-9.-]/g, ""));
   return Number.isFinite(n) ? n : null;
 };
+
+/** Splits [from, to) into consecutive windows of at most `days` days, for APIs that cap report ranges. */
+export function dateWindows(from: Date, to: Date, days: number): [Date, Date][] {
+  const out: [Date, Date][] = [];
+  let start = from;
+  while (start < to) {
+    const end = new Date(Math.min(start.getTime() + days * 86_400_000, to.getTime()));
+    out.push([start, end]);
+    start = end;
+  }
+  return out;
+}

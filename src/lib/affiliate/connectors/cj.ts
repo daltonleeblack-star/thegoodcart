@@ -1,5 +1,8 @@
-import { fetchWithRetry } from "@/lib/http";
-import { num, parseDate, xmlAttr, xmlItems } from "../parse";
+import { fetchWithRetry, HttpError } from "@/lib/http";
+
+/** CJ's 400 response when the publisher hasn't been approved by any advertiser yet. */
+export const isNoJoinedAdvertisers = (e: unknown) => e instanceof HttpError && e.status === 400 && /No Joined Advertisers/i.test(e.body ?? e.message);
+import { dateWindows, num, parseDate, xmlAttr, xmlItems } from "../parse";
 import { requireCreds, toCents, type Connector, type ConnectorContext, type NormalizedCommission } from "../types";
 
 // CJ Affiliate — Link Search API v2 (XML), Advertiser Lookup v2 (XML), Commission Detail (GraphQL).
@@ -54,7 +57,14 @@ export const cj: Connector = {
     for (const type of ["coupon", "sale/discount", "free shipping"]) {
       for (let page = 1; page <= 10; page++) {
         const url = `https://link-search.api.cj.com/v2/link-search?website-id=${ctx.credentials.websiteId}&advertiser-ids=joined&promotion-type=${encodeURIComponent(type)}&records-per-page=100&page-number=${page}`;
-        const res = await fetchWithRetry(url, { headers: auth(ctx) }, { label: "CJ link search" });
+        let res: Response;
+        try {
+          res = await fetchWithRetry(url, { headers: auth(ctx) }, { label: "CJ link search" });
+        } catch (e) {
+          // Before any advertiser approves you, CJ answers with a 400 "No Joined Advertisers". That's an empty feed, not a broken connection.
+          if (isNoJoinedAdvertisers(e)) { ctx.log("CJ: no joined advertisers yet, so there are no promotions to import."); return []; }
+          throw e;
+        }
         const links = xmlItems(await res.text(), "link");
         out.push(...links.map((l) => ({
           externalId: l["link-id"],
@@ -80,19 +90,24 @@ export const cj: Connector = {
   },
   async fetchCommissions(ctx, since) {
     requireCreds(ctx, ["personalAccessToken", "companyId"]);
-    const query = `{ publisherCommissions(forPublishers: ["${ctx.credentials.companyId}"], sincePostingDate: "${since.toISOString()}", beforePostingDate: "${new Date().toISOString()}") { records { commissionId actionStatus postingDate eventDate advertiserId pubCommissionAmountUsd saleAmountUsd shopperId } } }`;
-    const res = await fetchWithRetry("https://commissions.api.cj.com/query", { method: "POST", headers: { ...auth(ctx), "Content-Type": "application/json" }, body: JSON.stringify({ query }) }, { label: "CJ commissions" });
-    const json = (await res.json()) as { data?: { publisherCommissions?: { records?: Record<string, string>[] } } };
-    return (json.data?.publisherCommissions?.records ?? []).map((r) => ({
-      externalId: r.commissionId,
-      advertiserId: r.advertiserId,
-      orderDate: parseDate(r.eventDate) ?? parseDate(r.postingDate) ?? new Date(),
-      saleAmountCents: toCents(num(r.saleAmountUsd)),
-      commissionCents: toCents(num(r.pubCommissionAmountUsd)) ?? 0,
-      currency: "USD",
-      status: STATUS[r.actionStatus] ?? "PENDING",
-      clickRef: r.shopperId || null,
-      raw: r,
-    }));
+    // CJ rejects date ranges over 31 days, so query in 30-day windows.
+    const out = [];
+    for (const [start, end] of dateWindows(since, new Date(), 30)) {
+      const query = `{ publisherCommissions(forPublishers: ["${ctx.credentials.companyId}"], sincePostingDate: "${start.toISOString()}", beforePostingDate: "${end.toISOString()}") { records { commissionId actionStatus postingDate eventDate advertiserId pubCommissionAmountUsd saleAmountUsd shopperId } } }`;
+      const res = await fetchWithRetry("https://commissions.api.cj.com/query", { method: "POST", headers: { ...auth(ctx), "Content-Type": "application/json" }, body: JSON.stringify({ query }) }, { label: "CJ commissions" });
+      const json = (await res.json()) as { data?: { publisherCommissions?: { records?: Record<string, string>[] } } };
+      out.push(...(json.data?.publisherCommissions?.records ?? []).map((r) => ({
+        externalId: r.commissionId,
+        advertiserId: r.advertiserId,
+        orderDate: parseDate(r.eventDate) ?? parseDate(r.postingDate) ?? new Date(),
+        saleAmountCents: toCents(num(r.saleAmountUsd)),
+        commissionCents: toCents(num(r.pubCommissionAmountUsd)) ?? 0,
+        currency: "USD",
+        status: STATUS[r.actionStatus] ?? "PENDING",
+        clickRef: r.shopperId || null,
+        raw: r,
+      })));
+    }
+    return out;
   },
 };
