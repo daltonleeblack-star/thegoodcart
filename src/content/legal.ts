@@ -65,7 +65,7 @@ This disclosure follows the U.S. Federal Trade Commission's Guides Concerning th
 
 - **Newsletter signups:** your email address, optional first name, the interests you choose, where you signed up, and a record of your consent (time and wording). This is stored by us and by our email provider, MailerLite.
 - **Optional accounts:** email, name and a securely hashed password, plus the deals and stores you save.
-- **Usage information:** pages viewed and deal clicks, used to understand which deals are useful and to report to retailers' affiliate programs. IP addresses and browser details are hashed, not stored in raw form. An anonymous analytics identifier is set only if you choose *Accept analytics*.
+- **Usage information:** pages viewed and deal clicks, used to understand which deals are useful and to report to retailers' affiliate programs. IP addresses and browser details are hashed, not stored in raw form. An anonymous analytics identifier is set only if you choose *Accept* in the cookie banner.
 - **Messages you send us** through the contact, feedback or deal-submission forms.
 
 ## How we use it
@@ -147,7 +147,7 @@ Questions about these terms? Email [hello@shopgoodcart.com](mailto:hello@shopgoo
 
 - **gc_consent** (essential): remembers your cookie choice. 12 months.
 - **gc_session** (essential, only if you sign in): keeps you signed in. 7 days.
-- **gc_vid** (analytics, only if you choose *Accept analytics*): an anonymous first-party ID used to count unique visitors and attribute deal clicks. 12 months.
+- **gc_vid** (analytics, only if you choose *Accept*): an anonymous first-party ID used to count unique visitors and attribute deal clicks. 12 months.
 
 We also use your browser's local storage to remember saved deals, favorite stores and recently viewed deals on your device. That information stays on your device unless you create an account.
 
@@ -155,7 +155,9 @@ We also use your browser's local storage to remember saved deals, favorite store
 
 When you follow a **Get deal** link, the affiliate network and retailer may set cookies on their own sites to credit the referral. Those are governed by their policies.
 
-We don't use advertising or cross-site tracking cookies.
+If you choose *Accept*, we also load a script from our affiliate partner **Skimlinks**, which can turn links to stores into affiliate links and may set its own cookies to credit a purchase to us. It isn't loaded if you choose *Essential only*. See the [Skimlinks privacy policy](https://skimlinks.com/privacy-policies/).
+
+We don't use advertising cookies, and we don't sell your data.
 
 ## Changing your choice
 
