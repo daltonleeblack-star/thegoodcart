@@ -8,6 +8,10 @@ import { jobControl } from "./actions";
 const every = (m: number) => (m % 1440 === 0 ? `every ${m / 1440 === 1 ? "day" : m / 1440 === 7 ? "week" : `${m / 1440} days`}` : m % 60 === 0 ? `every ${m / 60}h` : `every ${m} min`);
 const when = (d: Date | null) => (d ? d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "—");
 
+// "Run now" executes the job inside this page's server action; give it the same time budget as the cron route
+// so a slow network (e.g. Awin backing off) can finish and save its log instead of being cut off mid-run.
+export const maxDuration = 300;
+
 export default async function AdminAutomation({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const user = await requireStaff();
   await syncJobRegistry();

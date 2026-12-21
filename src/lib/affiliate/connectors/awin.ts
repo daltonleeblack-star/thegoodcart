@@ -88,7 +88,7 @@ export const awin: Connector = {
       first = false;
       const end = new Date(Math.min(start.getTime() + 30 * 86_400_000, Date.now()));
       const q = `startDate=${start.toISOString().slice(0, 19)}&endDate=${end.toISOString().slice(0, 19)}&timezone=UTC&dateType=transaction`;
-      const res = await fetchWithRetry(`https://api.awin.com/publishers/${ctx.credentials.publisherId}/transactions/?${q}`, { headers: auth(ctx) }, { label: "Awin transactions", retries: 2 });
+      const res = await fetchWithRetry(`https://api.awin.com/publishers/${ctx.credentials.publisherId}/transactions/?${q}`, { headers: auth(ctx) }, { label: "Awin transactions", retries: 2, maxWaitMs: 15_000 });
       const rows = (await res.json()) as Record<string, any>[];
       out.push(...rows.map((t) => ({
         externalId: String(t.id),
