@@ -31,7 +31,12 @@ export async function runJob(key: string, triggeredBy = "SCHEDULER") {
   if (!locked.count) return { skipped: true, reason: "Already running" };
 
   const lines: string[] = [];
-  const log = (l: string) => { lines.push(`${new Date().toISOString().slice(11, 19)} ${l}`); if (lines.length > 500) lines.shift(); };
+  const log = (l: string) => {
+    lines.push(`${new Date().toISOString().slice(11, 19)} ${l}`);
+    if (lines.length > 500) lines.shift();
+    // Also print it, so Vercel's runtime logs show progress even if the run is cut off before the JobRun row is saved.
+    console.log(`[job:${key}] ${l}`);
+  };
   const scheduled = isScheduledTrigger(triggeredBy);
   const run = await db.jobRun.create({ data: { jobId: job.id, status: "RUNNING", triggeredBy } });
   const started = Date.now();

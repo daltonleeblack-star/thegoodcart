@@ -6,6 +6,10 @@ import { parseJson } from "@/lib/json";
 import { Flash, Text } from "../../../_ui";
 import { jobControl, saveJobConfig } from "../actions";
 
+// "Run now" executes the job inside this page's server action; give it the same time budget as the cron route
+// so a slow network (e.g. Awin backing off) can finish and save its log instead of being cut off mid-run.
+export const maxDuration = 300;
+
 export default async function JobPage({ params, searchParams }: { params: Promise<{ key: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   const user = await requireStaff();
   const [{ key }, sp] = await Promise.all([params, searchParams]);
