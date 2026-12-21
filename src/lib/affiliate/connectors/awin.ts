@@ -4,6 +4,8 @@ import { requireCreds, toCents, type Connector, type ConnectorContext, type Norm
 
 // Awin Publisher API — https://wiki.awin.com/index.php/Publisher_API
 const auth = (ctx: ConnectorContext) => ({ Authorization: `Bearer ${ctx.credentials.apiToken}`, "Content-Type": "application/json" });
+const AWIN_CALL_GAP_MS = 4_000;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const STATUS: Record<string, NormalizedCommission["status"]> = { pending: "PENDING", approved: "APPROVED", declined: "REVERSED", deleted: "REVERSED" };
 
 type AwinPromo = {
@@ -78,10 +80,15 @@ export const awin: Connector = {
     requireCreds(ctx, ["apiToken", "publisherId"]);
     const out = [];
     let start = new Date(Math.max(since.getTime(), Date.now() - 365 * 86_400_000));
+    let first = true;
     while (start < new Date()) {
+      // Awin's legacy publisher endpoints (transactions included) allow 20 calls/minute per user, and the
+      // promotions import runs moments before this job. Space the window calls out instead of firing them back to back.
+      if (!first) await sleep(AWIN_CALL_GAP_MS);
+      first = false;
       const end = new Date(Math.min(start.getTime() + 30 * 86_400_000, Date.now()));
-      const q = `startDate=${start.toISOString().slice(0, 19)}&endDate=${end.toISOString().slice(0, 19)}&timezone=UTC`;
-      const res = await fetchWithRetry(`https://api.awin.com/publishers/${ctx.credentials.publisherId}/transactions/?${q}`, { headers: auth(ctx) }, { label: "Awin transactions" });
+      const q = `startDate=${start.toISOString().slice(0, 19)}&endDate=${end.toISOString().slice(0, 19)}&timezone=UTC&dateType=transaction`;
+      const res = await fetchWithRetry(`https://api.awin.com/publishers/${ctx.credentials.publisherId}/transactions/?${q}`, { headers: auth(ctx) }, { label: "Awin transactions", retries: 2 });
       const rows = (await res.json()) as Record<string, any>[];
       out.push(...rows.map((t) => ({
         externalId: String(t.id),
