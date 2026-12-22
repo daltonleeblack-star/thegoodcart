@@ -5,7 +5,7 @@ export class HttpError extends Error {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
- * fetch with timeout, retries on network errors / 5xx, and rate-limit handling (429 + Retry-After).
+ * fetch with a timeout that covers the whole response (headers and body), retries on network errors / 5xx, and rate-limit handling (429 + Retry-After).
  * Used by every outbound integration call.
  */
 export async function fetchWithRetry(url: string, init: RequestInit = {}, opts: { retries?: number; timeoutMs?: number; label?: string; maxWaitMs?: number } = {}) {
@@ -15,8 +15,12 @@ export async function fetchWithRetry(url: string, init: RequestInit = {}, opts: 
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? 20_000);
     try {
-      const res = await fetch(url, { ...init, signal: ctrl.signal, headers: { "User-Agent": "TheGoodCart/1.0 (+integration)", ...(init.headers ?? {}) } });
+      const raw = await fetch(url, { ...init, signal: ctrl.signal, headers: { "User-Agent": "TheGoodCart/1.0 (+integration)", ...(init.headers ?? {}) } });
+      // Read the whole body while the timeout is still armed. Clearing the timer as soon as headers arrived let a
+      // server that sends headers and then stalls the body hang the caller until the function itself was killed.
+      const bodyBuf = await raw.arrayBuffer();
       clearTimeout(timer);
+      const res = new Response(bodyBuf.byteLength ? bodyBuf : null, { status: raw.status, statusText: raw.statusText, headers: raw.headers });
       if (res.status === 429 || res.status >= 500) {
         const retryAfter = Number(res.headers.get("retry-after"));
         const wait = Number.isFinite(retryAfter) && retryAfter > 0 ? Math.min(retryAfter * 1000, opts.maxWaitMs ?? 60_000) : 2 ** attempt * 1000;
