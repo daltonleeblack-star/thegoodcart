@@ -1,5 +1,5 @@
 import { fetchWithRetry } from "@/lib/http";
-import { parseDate } from "../parse";
+import { dateWindows, parseDate } from "../parse";
 import { requireCreds, toCents, type Connector, type ConnectorContext, type NormalizedCommission } from "../types";
 
 // Awin Publisher API — https://wiki.awin.com/index.php/Publisher_API
@@ -79,14 +79,13 @@ export const awin: Connector = {
   async fetchCommissions(ctx, since) {
     requireCreds(ctx, ["apiToken", "publisherId"]);
     const out = [];
-    let start = new Date(Math.max(since.getTime(), Date.now() - 365 * 86_400_000));
-    let first = true;
-    while (start < new Date()) {
-      // Awin's legacy publisher endpoints (transactions included) allow 20 calls/minute per user, and the
-      // promotions import runs moments before this job. Space the window calls out instead of firing them back to back.
-      if (!first) await sleep(AWIN_CALL_GAP_MS);
-      first = false;
-      const end = new Date(Math.min(start.getTime() + 30 * 86_400_000, Date.now()));
+    // Fixed window list. The old loop compared each window's end (Date.now() at that moment) with a fresh
+    // new Date() a few ms later, so it never finished: it kept asking Awin for ever-tinier windows ending "now",
+    // which is what tripped Awin's rate limit (429) every day and, once calls were spaced out, hung until timeout.
+    const windows = dateWindows(new Date(Math.max(since.getTime(), Date.now() - 365 * 86_400_000)), new Date(), 30);
+    for (const [i, [start, end]] of windows.entries()) {
+      // Awin's legacy publisher endpoints (transactions included) allow 20 calls/minute per user.
+      if (i > 0) await sleep(AWIN_CALL_GAP_MS);
       const q = `startDate=${start.toISOString().slice(0, 19)}&endDate=${end.toISOString().slice(0, 19)}&timezone=UTC&dateType=transaction`;
       ctx.log(`Awin: requesting transactions ${start.toISOString().slice(0, 10)} to ${end.toISOString().slice(0, 10)}`);
       const res = await fetchWithRetry(`https://api.awin.com/publishers/${ctx.credentials.publisherId}/transactions/?${q}`, { headers: auth(ctx) }, { label: "Awin transactions", retries: 2, maxWaitMs: 15_000 });
@@ -103,7 +102,6 @@ export const awin: Connector = {
         clickRef: t.clickRefs?.clickRef || null,
         raw: t,
       })));
-      start = end;
     }
     return out;
   },
